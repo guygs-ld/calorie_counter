@@ -64,7 +64,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .tap b svg.i{width:16px;height:16px;vertical-align:-3px;margin-left:4px;color:var(--mut);transition:transform .15s}.tap[aria-expanded=true] b svg.i{transform:rotate(180deg)}
 .tap .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .pill{display:inline-block!important;font-size:12.5px;font-weight:600;border-radius:99px;padding:1px 8px;white-space:nowrap;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
-.pill.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok-t)}.pill.high{background:var(--err-bg);border-color:var(--err);color:var(--err-t)}
+.pill.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok-t)}.pill.low{background:var(--warn-bg);border-color:var(--warn);color:var(--warn-t)}.pill.high{background:var(--err-bg);border-color:var(--err);color:var(--err-t)}
 button.add{background:var(--acc2);border-color:var(--acc2);border-radius:50%;width:44px;color:var(--acc)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:3}
 nav button{flex:1;max-width:150px;background:none;border:0;flex-direction:column;gap:2px;font-size:12px;color:var(--mut);padding:4px 0}
@@ -112,7 +112,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='76c0dece87',BUILT='10 décembre, 23 h 17';
+const VERSION='705a657933',BUILT='10 décembre, 23 h 32';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -504,10 +504,10 @@ function journal(){
 function mealLine(k,list){const tg=goals.meals&&goals.meals[k],m=sum(list);
   if(!tg)return `<span class="sub">${list.length?`${fmt(m[0])} kcal · ${fmt(m[1])} g de prot.`:'Rien de noté'}</span>`;
   if(!list.length)return `<span class="sub">Objectif ${fmt(tg[0])} kcal · ${fmt(tg[1])} g de prot.</span>`;
-  // vert : objectif atteint (90 à 110 % des kcal, protéines atteintes) ; rouge : plus de 110 % des kcal
-  const rk=tg[0]?m[0]/tg[0]:0,kc=rk>1.1?'high':rk>=.9?'ok':'',pc=tg[1]&&m[1]>=tg[1]?'ok':'';
-  const mark=c=>c==='ok'?'✓ ':c==='high'?'↑ ':'';
-  return `<span class="pills"><span class="pill ${kc}" title="${kc==='high'?'Au-dessus de l\'objectif':kc?'Objectif atteint':'En cours'}">${mark(kc)}${fmt(m[0])}/${fmt(tg[0])} kcal</span><span class="pill ${pc}" title="${pc?'Objectif atteint':'En cours'}">${mark(pc)}${fmt(m[1])}/${fmt(tg[1])} g prot.</span></span>`}
+  // vert : objectif atteint (90 à 110 % des kcal, protéines atteintes) ; rouge : plus de 110 % des kcal ; jaune : trop bas
+  const rk=tg[0]?m[0]/tg[0]:0,kc=rk>1.1?'high':rk>=.9?'ok':'low',pc=!tg[1]||m[1]>=tg[1]?'ok':'low';
+  const mark=c=>c==='ok'?'✓ ':c==='high'?'↑ ':c==='low'?'↓ ':'';
+  return `<span class="pills"><span class="pill ${kc}" title="${kc==='high'?'Au-dessus de l\'objectif':kc==='ok'?'Objectif atteint':'En dessous de l\'objectif'}">${mark(kc)}${fmt(m[0])}/${fmt(tg[0])} kcal</span><span class="pill ${pc}" title="${pc==='ok'?'Objectif atteint':'En dessous de l\'objectif'}">${mark(pc)}${fmt(m[1])}/${fmt(tg[1])} g prot.</span></span>`}
 function go(d){sel=d;view=d.slice(0,7);if(store){store.month(view);store.month(add(d,-6).slice(0,7))}render()}
 
 let query='',filter='';

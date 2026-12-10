@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon journal alimentaire</title>
-<meta name="theme-color" content="#131937">
+<meta name="theme-color" content="#f4f4f1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* une colonne de cartes ; contraste renforcé ; une teinte par catégorie, appliquée par color-mix */
-:root{--bg:#e8ebf2;--card:#fff;--ink:#0a0d1d;--mut:#454c66;--line:#d4d9e5;--soft:#eceff6;--acc:#2536c0;--acc2:#dfe4ff;--on:#fff;--hero:#0f1538;--heroink:#fff;--heromut:#d3d9f4;--star:#a35f00;--bad:#b3261e;--tint:13%;--mix:#000;--mixp:12%;--fd:'Bricolage Grotesque',system-ui,sans-serif;--fb:Figtree,system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#080b16;--card:#141a31;--ink:#f6f7fd;--mut:#c3c9e3;--line:#2e3659;--soft:#1f2747;--acc:#aab8ff;--acc2:#2a3570;--on:#0a0d1d;--hero:#1c2556;--heromut:#d3d9f4;--star:#f3bb55;--bad:#ff8f84;--tint:30%;--mix:#fff;--mixp:50%}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#080b16;--card:#141a31;--ink:#f6f7fd;--mut:#c3c9e3;--line:#2e3659;--soft:#1f2747;--acc:#aab8ff;--acc2:#2a3570;--on:#0a0d1d;--hero:#1c2556;--heromut:#d3d9f4;--star:#f3bb55;--bad:#ff8f84;--tint:30%;--mix:#fff;--mixp:50%}
+:root{--bg:#f4f4f1;--card:#fff;--ink:#17191d;--mut:#50555f;--line:#dfe0dc;--soft:#efefeb;--acc:#1d6b57;--acc2:#e1eee8;--on:#fff;--star:#9a5b00;--bad:#b3261e;--cp:#b03a5b;--cg:#a26510;--cl:#1d7486;--tint:14%;--mix:#000;--mixp:12%;--fd:Fraunces,Georgia,serif;--fb:Figtree,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111214;--card:#1b1d20;--ink:#f1f1ee;--mut:#b6bac1;--line:#2d3035;--soft:#25282c;--acc:#86d3b6;--acc2:#21372f;--on:#111214;--star:#f1b955;--bad:#ff8f84;--cp:#f08fab;--cg:#e8b660;--cl:#73c9d9;--tint:26%;--mix:#fff;--mixp:45%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111214;--card:#1b1d20;--ink:#f1f1ee;--mut:#b6bac1;--line:#2d3035;--soft:#25282c;--acc:#86d3b6;--acc2:#21372f;--on:#111214;--star:#f1b955;--bad:#ff8f84;--cp:#f08fab;--cg:#e8b660;--cl:#73c9d9;--tint:26%;--mix:#fff;--mixp:45%}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 var(--fb);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;text-wrap:balance}
-h1{font:800 32px/1.1 var(--fd);letter-spacing:-.025em}
-h2{font:700 20px/1.25 var(--fd);letter-spacing:-.01em}
+h1{font:600 34px/1.1 var(--fd);letter-spacing:-.015em}
+h2{font:600 21px/1.25 var(--fd)}
 .over{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 .sub{font-size:14px;color:var(--mut);line-height:1.4}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -33,7 +33,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 input[type=checkbox]{width:20px;min-height:0;height:20px;vertical-align:-4px;accent-color:var(--acc)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap{max-width:640px;margin:0 auto;padding:24px 18px calc(110px + env(safe-area-inset-bottom));display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 1px 2px #0a0d1d0d,0 12px 28px -16px #0a0d1d33;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 1px 2px #15171a0d,0 12px 28px -16px #15171a33;min-width:0}
 .card.flush{padding:4px 20px}
 .head{display:flex;align-items:center;gap:10px}.head>div{flex:1;min-width:0}
 .line{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
@@ -50,11 +50,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .day .dots{display:flex;gap:3px;height:5px}
 .day.today{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .day.sel{background:var(--ink);color:var(--card)}.day.sel small{color:var(--card)}.day.sel i.f{background:var(--card)}
-.hero{background:var(--hero) radial-gradient(120% 90% at 100% 0,#4659e04d,transparent 60%);color:var(--heroink);border-color:transparent}.hero .over,.hero .sub{color:var(--heromut)}
-.big{font:800 60px/1 var(--fd);letter-spacing:-.03em;margin:6px 0 4px}
-.bar{height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%}
+.hero .over{color:var(--mut)}
+.big{font:600 64px/1 var(--fd);letter-spacing:-.02em;margin:6px 0 4px}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}.three b{font-size:21px;display:block}
-.hero details{margin-top:18px;font-size:14px}.hero summary{cursor:pointer;color:var(--heromut);font-weight:600}
+.hero details{margin-top:18px;font-size:14px}.hero summary{cursor:pointer;color:var(--mut);font-weight:600}
 .items{padding:0 0 10px 54px}.items .line{padding:10px 0}
 button.add{background:var(--acc2);border-radius:50%;width:44px;color:var(--acc)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:3}
@@ -67,14 +67,14 @@ nav button[aria-current=page]{color:var(--acc);font-weight:700}nav button[aria-c
 .chips button[aria-pressed=true],.chips button[aria-selected=true]{background:var(--ink);color:var(--card);box-shadow:none}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tile{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;min-height:124px;box-shadow:0 1px 2px #0a0d1d0d}
+.tile{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;min-height:124px;box-shadow:0 1px 2px #15171a0d}
 .tile b{display:block;font-weight:700;line-height:1.25}
 .star{color:var(--mut)}.star[aria-pressed=true]{color:var(--star)}.star[aria-pressed=true] svg{fill:currentColor}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.form label{font-size:14px;font-weight:600;color:var(--mut);display:grid;gap:6px;align-content:end}.form input,.form select{color:var(--ink)}.form .wide{grid-column:1/-1}
 html.lock{overflow:hidden}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0;border-radius:24px;width:min(580px,100vw);height:min(720px,92dvh);max-width:100vw;max-height:92dvh;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:#070a18b8}
+dialog::backdrop{background:#0d0e10a6}
 @media(max-width:620px){dialog{margin:auto 0 0;border-radius:24px 24px 0 0}}
 .dh{display:flex;align-items:center;gap:8px;padding:14px 14px 12px 22px;border-bottom:1px solid var(--line);flex:none}.dh h2{flex:1;min-width:0}
 .db{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 22px calc(26px + env(safe-area-inset-bottom));min-height:0}
@@ -419,8 +419,8 @@ function journal(){
     <button class="icon" data-shift="-7" aria-label="Semaine précédente">${ic('left')}</button><button class="icon" data-shift="7" aria-label="Semaine suivante">${ic('right')}</button><button class="icon" data-cal aria-label="Afficher le mois" aria-expanded="${monthOpen}">${ic('calendar')}</button></header>
   <section aria-label="Calendrier">${cal}</section>
   <section class="card hero"><div class="over">${left<0?'Au-dessus de ton objectif':'Il te reste'}</div><div class="big">${fmt(Math.abs(left))}</div><div class="sub">kcal · ${fmt(t[0])} mangées sur ${fmt(max)}${out&&goals.addSport!==false?` (dont ${fmt(out)} de sport)`:''}</div>
-    <div class="bar"><i style="width:${Math.min(100,max?t[0]/max*100:0)}%;background:${left<0?'#ff9b8f':'#fff'}"></i></div>
-    <div class="three">${macro('Protéines',t[1],goals.p,'#ff93bb')}${macro('Glucides',t[2],goals.g,'#ffc861')}${macro('Lipides',t[4],goals.l,'#6fe0d0')}</div>
+    <div class="bar"><i style="width:${Math.min(100,max?t[0]/max*100:0)}%;background:var(${left<0?'--bad':'--acc'})"></i></div>
+    <div class="three">${macro('Protéines',t[1],goals.p,'var(--cp)')}${macro('Glucides',t[2],goals.g,'var(--cg)')}${macro('Lipides',t[4],goals.l,'var(--cl)')}</div>
     <details><summary>Détails</summary><p>${[3,5,6,7].map(i=>`${cap(NUT[i])} : ${fmt(t[i],1)} g`).join('<br>')}</p></details>
     ${unknown?`<p class="sub">${unknown} plat sans valeurs : le total est sous-estimé.</p>`:''}${goals.set?'':'<p class="sub">Objectifs d\'exemple, à ajuster dans Réglages.</p>'}</section>
   <section class="card flush" aria-label="Repas">${MEALS.map(([k,label])=>{const list=day[k],o=opened.has(k)&&list.length;

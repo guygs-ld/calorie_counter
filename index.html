@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* palette 60-30-10 : fonds clairs, textes ardoise, accent indigo unique ; une seule colonne de cartes */
@@ -90,6 +91,7 @@ dialog::backdrop{background:#0F172A80}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--card);border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px);min-height:52px}
 #toast[hidden]{display:none}#toast button{color:var(--ink);border:0}
 dialog #toast{bottom:16px}
+#results>.line,#flist .line,#dl>.line{content-visibility:auto;contain-intrinsic-size:auto 66px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 8px}.stats b{display:block;font-size:17px}
 .meal{border-top:1px solid var(--line);padding:12px 0 6px}.mh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:4px}
 .mrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0}.mrow span:first-child{min-width:0;overflow-wrap:anywhere}.mrow .sub{flex:none;text-align:right}
@@ -112,7 +114,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='705a657933',BUILT='10 décembre, 23 h 32';
+const VERSION='8b326799b7',BUILT='11 décembre, 0 h 35';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -379,14 +381,20 @@ const items=d=>MEALS.flatMap(([k])=>dayOf(d)[k]);
 const total=d=>sum(items(d));
 const burned=d=>dayOf(d).sessions.reduce((a,x)=>a+(+x.kcal||0),0);
 const budget=d=>goals.kcal+(goals.addSport===false?0:burned(d));
+let foodCache=null,foodById=null,foodByName=null,customRef=null;
 function foods(){
+  if(foodCache&&customRef===custom)return foodCache;
   const o=new Map(custom.map(f=>[f.id,f]));
   const base=BASE.filter(f=>{const e=o.get(f.id);return!(e&&e.hidden)}).map(f=>{const e=o.get(f.id);return e&&!e.deleted&&!e.onlyHide?Object.assign({},f,e,{edited:true,mine:false}):f});
-  return custom.filter(f=>!f.deleted&&!f.hidden&&!f.id.startsWith('base-')).map(f=>Object.assign({c:OTHER},f)).concat(base).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+  const coll=new Intl.Collator('fr');
+  foodCache=custom.filter(f=>!f.deleted&&!f.hidden&&!f.id.startsWith('base-')).map(f=>Object.assign({c:OTHER},f)).concat(base).sort((a,b)=>coll.compare(a.n,b.n));
+  foodById=new Map(foodCache.map(f=>[f.id,f]));foodByName=new Map(foodCache.map(f=>[f.n,f]));customRef=custom;
+  return foodCache;
 }
-const matches=q=>{const w=norm(q).split(/\s+/);return f=>w.every(x=>norm(f.n).includes(x))};
-const favIds=()=>favs||BASE.filter(f=>f.mine).map(f=>f.id);
-const findFood=it=>{const a=foods();return a.find(f=>f.id===it.id)||a.find(f=>f.n===nm(it.n))};
+const NK=new Map(),nkey=n=>{let k=NK.get(n);if(k===undefined){k=norm(n);NK.set(n,k)}return k};
+const matches=q=>{const w=norm(q).split(/\s+/).filter(Boolean);return w.length?f=>{const k=nkey(f.n);return w.every(x=>k.includes(x))}:()=>true};
+const DEF_FAVS=BASE.filter(f=>f.mine).map(f=>f.id),favIds=()=>favs||DEF_FAVS;
+const findFood=it=>{foods();return(it.id&&foodById.get(it.id))||foodByName.get(nm(it.n))};
 const isFav=it=>{const f=findFood(it);return!!f&&favIds().includes(f.id)};
 function saveFood(f){custom=custom.filter(x=>x.id!==f.id).concat(f);write('f'+f.id,()=>store.food(f))}
 function toggleFav(it){
@@ -404,10 +412,13 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 function localStore(){
   let m={days:{},foods:[],goals:null,favs:null,weights:{}};
   try{m=Object.assign(m,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-  const save=()=>localStorage.setItem(KEY,JSON.stringify(m));
+  let t=0,off=false;
+  const flush=()=>{clearTimeout(t);t=0;if(off)return;try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){status("L'enregistrement a échoué : espace de stockage plein ou bloqué.")}};
+  const save=()=>{if(!t)t=setTimeout(flush,300)};
+  addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
   days=m.days;custom=m.foods;if(m.goals)goals=m.goals;favs=m.favs;weights=m.weights||{};
   return{month(){},day:async(d,v)=>{m.days[d]=v;save()},goals:async g=>{m.goals=g;save()},favs:async a=>{m.favs=a;save()},
-    weights:async w=>{m.weights=w;save()},food:async f=>{m.foods=m.foods.filter(x=>x.id!==f.id).concat(f);save()},all:async()=>m.days};
+    weights:async w=>{m.weights=w;save()},food:async f=>{m.foods=m.foods.filter(x=>x.id!==f.id).concat(f);save()},all:async()=>m.days,cancel:()=>{off=true;clearTimeout(t)}};
 }
 async function init(){
   let db=null,user=null;
@@ -764,7 +775,7 @@ function backup(){open('Sauvegarde');
   if(online)$('rs').onchange=async e=>{const msg=$('msg');let d;
     try{d=JSON.parse(await e.target.files[0].text());if(!d||typeof d.days!=='object'||!Array.isArray(d.foods))throw 0}catch(x){msg.textContent="Ce fichier n'est pas une sauvegarde du journal.";return}
     msg.textContent=Object.keys(d.days).length+' jour(s) dans ce fichier. ';const b=el('button','','Remplacer mes données');
-    b.onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(d));location.reload()}catch(x){msg.textContent='La restauration a échoué.'}};msg.append(b)};
+    b.onclick=()=>{try{if(store.cancel)store.cancel();localStorage.setItem(KEY,JSON.stringify(d));location.reload()}catch(x){msg.textContent='La restauration a échoué.'}};msg.append(b)};
 }
 async function csv(){
   const all=await store.all().catch(()=>days),rows=[['Date','Repas','Aliment','Quantité (g)',...NUT.map(cap),'Poids (kg)']];
@@ -815,14 +826,16 @@ async function applyUpdate(){const b=$('updGo');if(b){b.disabled=true;b.textCont
   try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
   location.reload()}
 if(online&&location.protocol.startsWith('http')){
-  let busy=false;
+  let busy=false,tag=null;
   checkUpdate=async()=>{if(busy)return null;busy=true;
-    const t=await fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);busy=false;
+    const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}).catch(()=>null),nt=h&&h.ok&&(h.headers.get('etag')||h.headers.get('last-modified'));
+    if(nt&&nt===tag){busy=false;return false}
+    const t=await fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);busy=false;if(t&&nt)tag=nt;
     const m=t&&t.match(/const VERSION='([^']+)'/);if(!m)return null;
     if(m[1]!==VERSION){updateReady=true;showUpdate();if(page==='settings')render();return true}return false};
   checkUpdate();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-  setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60*1000);
+  setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},15*60*1000);
 }
 if(online&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

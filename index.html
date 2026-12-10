@@ -81,6 +81,9 @@ dialog::backdrop{background:#0d0e10a6}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--card);border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px);min-height:52px}
 #toast[hidden]{display:none}#toast button{color:var(--ink)}
 dialog #toast{bottom:16px}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:616px;margin:0 auto;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 12px 32px -12px #15171a59;z-index:4}
+.upd>div{flex:1;min-width:0}
+body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.upd .sub{display:block}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -93,6 +96,7 @@ dialog #toast{bottom:16px}
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
+const VERSION='38e47cef62',BUILT='10 décembre, 17 h 16';
 const BASE_TXT=`Skyr nature ★|62|11|4|4|0.2|0.1|0|0.1|150|pot
 Lait demi-écrémé ★|46|3.3|4.8|4.8|1.6|1|0|0.1|200|verre
 Graines de chia ★|486|22.5|8|0|31|3.3|34|0.04|15|cuillère à soupe
@@ -482,8 +486,10 @@ function track(){
 }
 function settings(){
   const row=(id,t,s)=>`<div class="line"><button class="tap" id="${id}" ${ready?'':'disabled'}><b>${t}</b><span class="sub">${s}</span></button>${ic('right')}</div>`;
-  $('view').innerHTML=`<header><div class="over">Application</div><h1>Réglages</h1></header><section class="card flush">${row('sGoals','Mes objectifs','Calories, macros, poids visé')}${row('sEdit','Modifier un aliment','Ouvre la liste de tous les aliments')}${row('sBackup','Sauvegarde',online?'Télécharger ou restaurer tes données':'Télécharger tes données')}${row('sCsv','Exporter en CSV','Pour un tableur')}</section>${online?'<p class="sub">Tes données restent sur cet appareil. Produits scannés : <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL).</p>':''}`;
+  $('view').innerHTML=`<header><div class="over">Application</div><h1>Réglages</h1></header><section class="card flush">${row('sGoals','Mes objectifs','Calories, macros, poids visé')}${row('sEdit','Modifier un aliment','Ouvre la liste de tous les aliments')}${row('sBackup','Sauvegarde',online?'Télécharger ou restaurer tes données':'Télécharger tes données')}${row('sCsv','Exporter en CSV','Pour un tableur')}${online?row('sUpd','Mises à jour',updateReady?'Nouvelle version disponible, touche pour l\'installer':'Version du '+BUILT):''}</section>${online?'<p class="sub">Tes données restent sur cet appareil. Produits scannés : <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL).</p>':''}`;
   $('sGoals').onclick=editGoals;$('sBackup').onclick=backup;$('sCsv').onclick=csv;
+  if($('sUpd'))$('sUpd').onclick=async()=>{if(updateReady)return applyUpdate();if(!checkUpdate){toast('Vérification indisponible ici.');return}
+    toast('Recherche d\'une mise à jour…');const r=await checkUpdate();if(r===null)toast('Vérification impossible. Vérifie ta connexion.');else if(!r)toast("L'application est à jour.")};
   $('sEdit').onclick=()=>{page='foods';nav();render()};
 }
 
@@ -661,14 +667,24 @@ function scanPane(pane,pick){
     try{await lib();const s=new Html5Qrcode('scratch',formats());found(await s.scanFile(file,false))}catch(x){say('Code illisible. Rapproche-toi ou tape les chiffres.')}};
 }
 nav();render();init();
-// recharge l'application quand une nouvelle version est en ligne (ouverture ou retour au premier plan)
+// nouvelle version en ligne : bandeau avec un bouton pour l'appliquer
+let updateReady=false,checkUpdate=null;
+function showUpdate(){if($('upd'))return;
+  const b=el('div','upd',`<div><b>Mise à jour disponible</b><span class="sub">Tes données sont conservées.</span></div><button class="ghost icon" id="updX" aria-label="Plus tard">${ic('x')}</button><button class="main" id="updGo">Mettre à jour</button>`);b.id='upd';b.setAttribute('role','status');document.body.append(b);
+  $('updGo').onclick=applyUpdate;$('updX').onclick=()=>b.remove()}
+async function applyUpdate(){const b=$('updGo');if(b){b.disabled=true;b.textContent='Mise à jour…'}
+  try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}
+  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+  location.reload()}
 if(online&&location.protocol.startsWith('http')){
-  const latest=()=>fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);
-  let current=null,checking=false;
-  const check=async()=>{if(checking||document.visibilityState!=='visible')return;checking=true;
-    const t=await latest();checking=false;if(!t)return;
-    if(current===null)current=t;else if(t!==current&&!$('dlg').open)location.reload()};
-  check();document.addEventListener('visibilitychange',check);
+  let busy=false;
+  checkUpdate=async()=>{if(busy)return null;busy=true;
+    const t=await fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);busy=false;
+    const m=t&&t.match(/const VERSION='([^']+)'/);if(!m)return null;
+    if(m[1]!==VERSION){updateReady=true;showUpdate();if(page==='settings')render();return true}return false};
+  checkUpdate();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+  setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60*1000);
 }
 if(online&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

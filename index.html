@@ -621,6 +621,15 @@ function scanPane(pane,pick){
     try{await lib();const s=new Html5Qrcode('scratch',formats());found(await s.scanFile(file,false))}catch(x){say('Code illisible. Rapproche-toi ou tape les chiffres.')}};
 }
 nav();render();init();
+// recharge l'application quand une nouvelle version est en ligne (ouverture ou retour au premier plan)
+if(online&&location.protocol.startsWith('http')){
+  const latest=()=>fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);
+  let current=null,checking=false;
+  const check=async()=>{if(checking||document.visibilityState!=='visible')return;checking=true;
+    const t=await latest();checking=false;if(!t)return;
+    if(current===null)current=t;else if(t!==current&&!$('dlg').open)location.reload()};
+  check();document.addEventListener('visibilitychange',check);
+}
 if(online&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

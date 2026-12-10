@@ -57,7 +57,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}.three b{font-size:17px;display:block}
 .hero details{margin-top:18px;font-size:14px}.hero summary{cursor:pointer;color:var(--mut);font-weight:600}
-.items{padding:0 0 10px 54px}.items .line{padding:10px 0}
+.items{padding:0 0 12px 54px;display:grid}
+.irow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;min-height:40px;font-weight:500;text-align:left}
+.irow span:first-child{min-width:0;overflow-wrap:anywhere}.irow .sub{flex:none}
+.tap b .cnt{display:inline-block;font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:8px;vertical-align:2px;color:var(--mut)}
+.tap b svg.i{width:16px;height:16px;vertical-align:-3px;margin-left:4px;color:var(--mut);transition:transform .15s}.tap[aria-expanded=true] b svg.i{transform:rotate(180deg)}
+.tap .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.pill{display:inline-block!important;font-size:12.5px;font-weight:600;border-radius:99px;padding:1px 8px;white-space:nowrap;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.pill.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok-t)}.pill.high{background:var(--err-bg);border-color:var(--err);color:var(--err-t)}
 button.add{background:var(--acc2);border-color:var(--acc2);border-radius:50%;width:44px;color:var(--acc)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:3}
 nav button{flex:1;max-width:150px;background:none;border:0;flex-direction:column;gap:2px;font-size:12px;color:var(--mut);padding:4px 0}
@@ -105,7 +112,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='b82fc7336e',BUILT='10 décembre, 22 h 53';
+const VERSION='76c0dece87',BUILT='10 décembre, 23 h 17';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -305,6 +312,8 @@ soir:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
 sport:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
 water:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
 minus:'<path d="M5 12h14"/>',
+down:'<path d="m6 9 6 6 6-6"/>',
+barcode:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10M12 7v10M16 7v10"/>',
 trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
 carrot:'<path d="M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7zM8.64 14l-2.05-2.04M15.34 15l-2.46-2.46"/><path d="M22 9s-1.33-2-3.5-2C16.86 7 15 9 15 9s1.33 2 3.5 2S22 9 22 9z"/><path d="M15 2s-2 1.33-2 3.5S15 9 15 9s2-1.84 2-3.5C17 3.33 15 2 15 2z"/>',
 wheat:'<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/>',
@@ -482,11 +491,10 @@ function journal(){
   <section class="card hero"><div class="over">Consommé</div><div class="kcal"><b>${fmt(t[0])}</b><span>kcal</span></div><div class="sub">Objectif ${fmt(max)} kcal${out&&goals.addSport!==false?`, dont ${fmt(out)} de sport`:''}</div>
     <div class="bar"><i style="width:${Math.min(100,max?t[0]/max*100:0)}%;background:var(--acc)"></i></div>
     <div class="three">${macro('Protéines',t[1],goals.p)}${macro('Glucides',t[2],goals.g)}${macro('Lipides',t[4],goals.l)}</div>
-    <details><summary>Autres nutriments</summary><p>${[6,3,5,7].map(i=>`${cap(NUT[i])} : ${fmt(t[i],1)} g${i===6&&goals.fib?` sur ${fmt(goals.fib)} g`:''}`).join('<br>')}</p></details>
     ${unknown?`<p class="note">${unknown} plat sans valeurs : le total est sous-estimé.</p>`:''}${goals.set?'':'<p class="note">Objectifs d\'exemple, à ajuster dans Réglages.</p>'}</section>
   <section class="card flush" aria-label="Repas">${MEALS.map(([k,label])=>{const list=day[k],o=opened.has(k)&&list.length;
-    return `<div style="border-top:${k==='matin'?0:'1px solid var(--line)'}"><div class="line" style="border:0">${bub(k,MH[k])}<button class="tap" data-open="${k}" aria-expanded="${!!o}"><b>${label}</b><span class="sub">${mealLine(k,list)}</span></button><button class="icon add" data-add="${k}" aria-label="Ajouter : ${label}" ${off}>${ic('plus')}</button></div>
-    ${o?`<div class="items">${list.map((it,i)=>`<div class="line"><button class="tap" data-item="${k}:${i}" ${off}><span>${esc(nm(it.n))}</span><span class="sub">${it.nv?'Valeurs inconnues':`${it.est?'≈ ':''}${fmt(it.q)} g · ${fmt(sum([it])[0])} kcal · ${fmt(sum([it])[1])} g prot.`}</span></button>${ic('right')}</div>`).join('')}</div>`:''}
+    return `<div style="border-top:${k==='matin'?0:'1px solid var(--line)'}"><div class="line" style="border:0">${bub(k,MH[k])}<button class="tap" data-open="${k}" aria-expanded="${!!o}"><b>${label}${list.length?`<span class="cnt">${list.length}</span>${ic('down')}`:''}</b>${mealLine(k,list)}</button><button class="icon add" data-add="${k}" aria-label="Ajouter : ${label}" ${off}>${ic('plus')}</button></div>
+    ${o?`<div class="items">${list.map((it,i)=>`<button class="irow" data-item="${k}:${i}" ${off}><span>${esc(nm(it.n))}</span><span class="sub">${it.nv?'valeurs inconnues':`${it.est?'≈ ':''}${fmt(it.q)} g · ${fmt(sum([it])[0])} kcal`}</span></button>`).join('')}</div>`:''}
     ${!list.length&&dayOf(add(sel,-1))[k].length?`<div class="items"><button class="ghost" data-copy="${k}" ${off}>Copier la veille</button></div>`:''}</div>`}).join('')}</section>
   <section class="card flush" aria-label="Activité">
     <div class="line">${bub('sport','#c2366b')}<button class="tap" data-sport ${off}><b>Sport</b><span class="sub">${day.sport?(out?fmt(out)+' kcal dépensées':'Oui'):day.sport===false?"Pas de sport":'À renseigner'}</span></button>${ic('right')}</div>
@@ -494,15 +502,19 @@ function journal(){
   </section>`;
 }
 function mealLine(k,list){const tg=goals.meals&&goals.meals[k],m=sum(list);
-  if(tg)return list.length?`${fmt(m[0])} sur ${fmt(tg[0])} kcal · ${fmt(m[1])} sur ${fmt(tg[1])} g de prot.`:`Objectif ${fmt(tg[0])} kcal · ${fmt(tg[1])} g de prot.`;
-  return list.length?`${fmt(m[0])} kcal · ${list.length} aliment${list.length>1?'s':''}`:'Rien de noté'}
+  if(!tg)return `<span class="sub">${list.length?`${fmt(m[0])} kcal · ${fmt(m[1])} g de prot.`:'Rien de noté'}</span>`;
+  if(!list.length)return `<span class="sub">Objectif ${fmt(tg[0])} kcal · ${fmt(tg[1])} g de prot.</span>`;
+  // vert : objectif atteint (90 à 110 % des kcal, protéines atteintes) ; rouge : plus de 110 % des kcal
+  const rk=tg[0]?m[0]/tg[0]:0,kc=rk>1.1?'high':rk>=.9?'ok':'',pc=tg[1]&&m[1]>=tg[1]?'ok':'';
+  const mark=c=>c==='ok'?'✓ ':c==='high'?'↑ ':'';
+  return `<span class="pills"><span class="pill ${kc}" title="${kc==='high'?'Au-dessus de l\'objectif':kc?'Objectif atteint':'En cours'}">${mark(kc)}${fmt(m[0])}/${fmt(tg[0])} kcal</span><span class="pill ${pc}" title="${pc?'Objectif atteint':'En cours'}">${mark(pc)}${fmt(m[1])}/${fmt(tg[1])} g prot.</span></span>`}
 function go(d){sel=d;view=d.slice(0,7);if(store){store.month(view);store.month(add(d,-6).slice(0,7))}render()}
 
 let query='',filter='';
 function foodsPage(){
   if(!$('fq')){
-    $('view').innerHTML=`<header class="head"><div><div class="over">Bibliothèque</div><h1>Aliments</h1></div><button class="main" id="fnew">${ic('plus')}Créer</button></header><input id="fq" type="search" placeholder="Rechercher un aliment" aria-label="Rechercher un aliment" value="${esc(query)}"><div id="flist" style="display:grid;gap:16px"></div>`;
-    $('fq').oninput=e=>{query=e.target.value;foodList()};
+    $('view').innerHTML=`<header class="head"><div><div class="over">Bibliothèque</div><h1>Aliments</h1></div>${online?`<button class="icon" id="fscan" aria-label="Scanner un code-barres">${ic('barcode')}</button>`:''}<button class="main" id="fnew">${ic('plus')}Créer</button></header><input id="fq" type="search" placeholder="Rechercher un aliment" aria-label="Rechercher un aliment" value="${esc(query)}"><div id="flist" style="display:grid;gap:16px"></div>`;
+    $('fq').oninput=e=>{query=e.target.value;foodList()};if($('fscan'))$('fscan').onclick=scanCreate;
     $('fnew').onclick=()=>{open('Créer un aliment');createPane($('dBody'),()=>{close();render();toast('Aliment créé.')},null,filter&&filter!=='Favoris'?filter:'')};
   }
   foodList();
@@ -577,11 +589,19 @@ function planPage(){open('Mon plan alimentaire');
   <h2 style="margin-top:22px">Idées de repas</h2>${IDEAS.map(([t,d])=>`<div class="mrow" style="display:block;padding:6px 0"><b>${t}</b><div class="sub">${d}</div></div>`).join('')}
   <p class="sub" style="margin-top:18px">Les aliments du plan sont marqués « plan » dans les listes, avec la portion du plan proposée par défaut.</p>`}
 function addBack(fn,label){const b=el('button','ghost',ic('left')+(label||'Retour'));b.style.marginBottom='8px';b.onclick=fn;$('dBody').prepend(b)}
+function scanCreate(){open('Scanner un code-barres');
+  scanPane($('dBody'),(f,how)=>{
+    if(how==='saved'){close();render();toast('Aliment créé.');return}
+    if(how==='known'){editFood(f);toast('Cet aliment est déjà dans ta liste.');return}
+    const{off,missing,empty:e,...keep}=f;open('Nouvel aliment');
+    foodForm($('dBody'),keep,()=>{close();render();toast('Aliment créé.')});
+    $('dBody').prepend(el('p','note',missing&&missing.length?esc('Vérifie avec l\'emballage. Non renseigné sur Open Food Facts : '+missing.join(', ')+'.'):'Valeurs trouvées sur Open Food Facts. Choisis une catégorie puis enregistre.'))});
+}
 function menuFoods(){open('Mes aliments');const n=hiddenFoods().length;
-  $('dBody').innerHTML=`<div class="card flush" style="box-shadow:none">${srow('mNew','Créer un aliment','Avec ou sans les valeurs nutritionnelles')}${srow('mEdit','Modifier un aliment','Par catégorie dans l\'onglet Aliments')}${srow('mDel','Supprimer des aliments',n?n+' déjà supprimé'+(n>1?'s':'')+', restaurables':'Retirer de ta liste ceux que tu ne manges pas')}</div>`;
+  $('dBody').innerHTML=`<div class="card flush" style="box-shadow:none">${online?srow('mScan','Scanner un code-barres','Crée l\'aliment à partir de son emballage'):''}${srow('mNew','Créer un aliment','Avec ou sans les valeurs nutritionnelles')}${srow('mEdit','Modifier un aliment','Par catégorie dans l\'onglet Aliments')}${srow('mDel','Supprimer des aliments',n?n+' déjà supprimé'+(n>1?'s':'')+', restaurables':'Retirer de ta liste ceux que tu ne manges pas')}</div>`;
   $('mNew').onclick=()=>{open('Créer un aliment');createPane($('dBody'),()=>{close();render();toast('Aliment créé.')});addBack(menuFoods)};
   $('mEdit').onclick=()=>{close();page='foods';filter='';nav();render()};
-  $('mDel').onclick=deleteFoods;
+  $('mDel').onclick=deleteFoods;if($('mScan'))$('mScan').onclick=scanCreate;
 }
 function hiddenFoods(){return custom.filter(e=>e.hidden).map(e=>{const b=BASE.find(x=>x.id===e.id);return b?Object.assign({},b,e.onlyHide?{}:e):Object.assign({c:OTHER},e)})}
 function removeFood(f){const e=custom.find(x=>x.id===f.id);saveFood(e?Object.assign({},e,{hidden:true}):{id:f.id,hidden:true,onlyHide:true})}
@@ -609,9 +629,9 @@ $('view').onclick=e=>{
   if(d.shift)go(add(sel,+d.shift));
   if(d.cal!==undefined){monthOpen=!monthOpen;view=sel.slice(0,7);render()}
   if(d.month){const x=parse(view+'-01');x.setMonth(x.getMonth()+ +d.month);view=iso(x).slice(0,7);if(store)store.month(view);render()}
-  if(d.open){if(!dayOf(sel)[d.open].length){if(canEdit())openAdd(d.open)}else{opened.has(d.open)?opened.delete(d.open):opened.add(d.open);render()}}
+  if(d.open){if(!dayOf(sel)[d.open].length){if(canEdit())openAdd(d.open)}else{const was=opened.has(d.open);opened.clear();if(!was)opened.add(d.open);render()}}
   if(d.add)openAdd(d.add);
-  if(d.copy){const src=dayOf(add(sel,-1))[d.copy];opened.add(d.copy);mutate(sel,x=>x[d.copy]=clone(src))}
+  if(d.copy){const src=dayOf(add(sel,-1))[d.copy];opened.clear();opened.add(d.copy);mutate(sel,x=>x[d.copy]=clone(src))}
   if(d.item){const[k,i]=d.item.split(':');editItem(k,+i)}
   if(d.water)mutate(sel,x=>x.water=Math.max(0,x.water+2*d.water));
   if(d.sport!==undefined)editSport();
@@ -641,7 +661,7 @@ function editSport(){const date=sel,day=dayOf(date);open('Sport');
 /* ---------- ajouter à un repas ---------- */
 function openAdd(meal){
   const date=sel,label=MEALS.find(m=>m[0]===meal)[1];
-  const put=list=>{opened.add(meal);mutate(date,d=>d[meal].push(...list));close();toast('Ajouté : '+label.toLowerCase()+'.')};
+  const put=list=>{opened.clear();opened.add(meal);mutate(date,d=>d[meal].push(...list));close();toast('Ajouté : '+label.toLowerCase()+'.')};
   open('Ajouter : '+label);
   const tabs=[['search','Rechercher'],['recent','Récents'],['fav','Favoris'],['more','Plus']];
   $('dBody').innerHTML=`<div class="chips" role="tablist" id="tabs">${tabs.map(([k,t])=>`<button role="tab" data-tab="${k}">${t}</button>`).join('')}</div><div id="pane" style="margin-top:16px"></div>`;
@@ -770,9 +790,9 @@ function scanPane(pane,pick){
   pane.innerHTML='<p><button class="main" id="cam">Ouvrir la caméra</button></p><div id="reader"></div><p class="sub">Ou prends une photo du code-barres<input type="file" id="shot" accept="image/*" capture="environment"></p><p class="sub">Ou tape les chiffres</p><div style="display:flex;gap:8px"><input id="code" inputmode="numeric" aria-label="Code-barres"><button id="go">Chercher</button></div><p id="scanMsg" role="status"></p><div id="scratch" hidden></div>';
   const msg=$('scanMsg'),say=t=>{msg.textContent=t};
   const found=async code=>{code=String(code).replace(/\D/g,'');if(code.length<8){say('Un code-barres compte au moins 8 chiffres.');return}
-    stopWork();const known=foods().find(f=>f.id==='off-'+code);if(known){pick(known);return}say('Recherche du produit '+code+'…');
+    stopWork();const known=foods().find(f=>f.id==='off-'+code);if(known){pick(known,'known');return}say('Recherche du produit '+code+'…');
     try{const f=await offProduct(code);if(!msg.isConnected)return;
-      if(!f||f.empty){say(f?'Produit trouvé sans valeurs. Complète-les depuis l\'emballage.':'Produit inconnu. Saisis ses valeurs.');const box=el('div');pane.replaceChildren(msg,box);foodForm(box,Object.assign(f||{n:'',v:Array(8).fill(''),s:0},{id:'off-'+code}),pick);return}
+      if(!f||f.empty){say(f?'Produit trouvé sans valeurs. Complète-les depuis l\'emballage.':'Produit inconnu. Saisis ses valeurs.');const box=el('div');pane.replaceChildren(msg,box);foodForm(box,Object.assign(f||{n:'',v:Array(8).fill(''),s:0},{id:'off-'+code}),x=>pick(x,'saved'));return}
       pick(f);if(f.missing.length)pane.append(el('p','sub',esc('Non renseigné (compté 0) : '+f.missing.join(', ')+'.')));
     }catch(e){if(msg.isConnected)say('Open Food Facts ne répond pas. Vérifie ta connexion.')}};
   $('go').onclick=()=>found($('code').value);

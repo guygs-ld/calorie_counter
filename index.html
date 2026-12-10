@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon journal alimentaire</title>
-<meta name="theme-color" content="#F8FAFC">
+<meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A2333" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* palette 60-30-10 : fonds clairs, textes ardoise, accent indigo unique ; une seule colonne de cartes */
-:root{color-scheme:light;--bg:#F8FAFC;--card:#FFFFFF;--line:#E2E8F0;--ink:#0F172A;--mut:#475569;--dis:#94A3B8;--acc:#4F46E5;--acc-h:#4338CA;--acc2:#EEF2FF;--on:#FFFFFF;--ok:#10B981;--ok-bg:#ECFDF5;--ok-t:#047857;--warn:#F59E0B;--warn-bg:#FFFBEB;--warn-t:#B45309;--err:#EF4444;--err-bg:#FEF2F2;--err-t:#B91C1C;--soft:var(--bg);--star:var(--acc);--bad:var(--err-t);--fd:Fraunces,Georgia,serif;--fb:Figtree,system-ui,sans-serif}
+:root{color-scheme:light;--bg:#F8FAFC;--card:#FFFFFF;--line:#E2E8F0;--ink:#0F172A;--mut:#475569;--dis:#94A3B8;--acc:#4F46E5;--acc-h:#4338CA;--acc2:#EEF2FF;--on:#FFFFFF;--ok:#10B981;--ok-bg:#ECFDF5;--ok-t:#047857;--warn:#F59E0B;--warn-bg:#FFFBEB;--warn-t:#B45309;--err:#EF4444;--err-bg:#FEF2F2;--err-t:#B91C1C;--field:#CBD5E1;--ph:#64748B;--soft:var(--bg);--star:var(--acc);--bad:var(--err-t);--fd:Fraunces,Georgia,serif;--fb:Figtree,system-ui,sans-serif}
+/* mode sombre ardoise : suit le système ou le choix fait dans Réglages > Apparence */
+@media(prefers-color-scheme:dark){:root:not([data-mode=light]):not([data-theme=light]){color-scheme:dark;--bg:#1A2333;--card:#222D3F;--line:#334155;--ink:#E2E8F0;--mut:#A9B6CA;--dis:#64748B;--acc:#818CF8;--acc-h:#A5B4FC;--acc2:#2E3466;--on:#0F172A;--ok:#34D399;--ok-bg:#173B33;--ok-t:#6EE7B7;--warn:#FBBF24;--warn-bg:#3A3020;--warn-t:#FCD34D;--err:#F87171;--err-bg:#3F2128;--err-t:#FCA5A5;--field:#475569;--ph:#8B9AB0}}
+:root[data-theme=dark]:not([data-mode=light]),:root[data-mode=dark]{color-scheme:dark;--bg:#1A2333;--card:#222D3F;--line:#334155;--ink:#E2E8F0;--mut:#A9B6CA;--dis:#64748B;--acc:#818CF8;--acc-h:#A5B4FC;--acc2:#2E3466;--on:#0F172A;--ok:#34D399;--ok-bg:#173B33;--ok-t:#6EE7B7;--warn:#FBBF24;--warn-bg:#3A3020;--warn-t:#FCD34D;--err:#F87171;--err-bg:#3F2128;--err-t:#FCA5A5;--field:#475569;--ph:#8B9AB0}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 var(--fb);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;text-wrap:balance}
@@ -26,8 +30,8 @@ button.ghost{background:none;border-color:transparent}
 button.icon{background:none;border-color:transparent;padding:0;width:44px;flex:none;color:var(--mut)}
 button:disabled{color:var(--dis);cursor:default}button.main:disabled{background:var(--line);border-color:var(--line);color:var(--mut)}
 :focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
-input,select,textarea{width:100%;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid #CBD5E1;border-radius:12px;padding:11px 14px;min-height:48px}
-input:focus,select:focus,textarea:focus{border-color:var(--acc)}::placeholder{color:#64748B}
+input,select,textarea{width:100%;min-width:0;background:var(--card);color:var(--ink);border:1.5px solid var(--field);border-radius:12px;padding:11px 14px;min-height:48px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}::placeholder{color:var(--ph)}
 input[type=checkbox]{width:20px;min-height:0;height:20px;vertical-align:-4px;accent-color:var(--acc)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap{max-width:640px;margin:0 auto;padding:24px 18px calc(110px + env(safe-area-inset-bottom));display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
@@ -65,7 +69,7 @@ nav button[aria-current=page]{color:var(--acc);font-weight:700}nav button[aria-c
 .chips button[aria-pressed=true],.chips button[aria-selected=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc-h)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tile:hover{border-color:#CBD5E1}.tile{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;min-height:124px;box-shadow:0 1px 2px #0F172A0d}
+.tile:hover{border-color:var(--field)}.tile{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;min-height:124px;box-shadow:0 1px 2px #0F172A0d}
 .tile b{display:block;font-weight:700;line-height:1.25}
 .star{color:var(--mut)}.star[aria-pressed=true]{color:var(--star)}.star[aria-pressed=true] svg{fill:currentColor}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.form label{font-size:14px;font-weight:600;color:var(--mut);display:grid;gap:6px;align-content:end}.form input,.form select{color:var(--ink)}.form .wide{grid-column:1/-1}
@@ -98,7 +102,10 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='574a92b38c',BUILT='10 décembre, 17 h 24';
+const VERSION='a380b29d9e',BUILT='10 décembre, 17 h 29';
+const MODE_KEY='journal-apparence';
+function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
+let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
 const BASE_TXT=`Skyr nature ★|62|11|4|4|0.2|0.1|0|0.1|150|pot
 Lait demi-écrémé ★|46|3.3|4.8|4.8|1.6|1|0|0.1|200|verre
 Graines de chia ★|486|22.5|8|0|31|3.3|34|0.04|15|cuillère à soupe
@@ -489,8 +496,12 @@ function track(){
 }
 const srow=(id,t,d)=>`<div class="line"><button class="tap" id="${id}" ${ready?'':'disabled'}><b>${t}</b><span class="sub">${d}</span></button>${ic('right')}</div>`;
 function settings(){
-  $('view').innerHTML=`<header><div class="over">Application</div><h1>Réglages</h1></header><section class="card flush">${srow('sGoals','Mes objectifs','Calories, macros, poids visé')}${srow('sFoods','Mes aliments','Créer, modifier ou supprimer')}${srow('sData','Données',updateReady?'Mise à jour disponible':'Sauvegarde, export'+(online?', mises à jour':''))}</section>${online?'<p class="sub">Tes données restent sur cet appareil. Produits scannés : <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL).</p>':''}`;
+  $('view').innerHTML=`<header><div class="over">Application</div><h1>Réglages</h1></header><section class="card flush">${srow('sGoals','Mes objectifs','Calories, macros, poids visé')}${srow('sFoods','Mes aliments','Créer, modifier ou supprimer')}${srow('sLook','Apparence',{auto:'Automatique (comme le téléphone)',light:'Clair',dark:'Sombre'}[mode])}${srow('sData','Données',updateReady?'Mise à jour disponible':'Sauvegarde, export'+(online?', mises à jour':''))}</section>${online?'<p class="sub">Tes données restent sur cet appareil. Produits scannés : <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL).</p>':''}`;
   $('sGoals').onclick=editGoals;$('sFoods').onclick=menuFoods;$('sData').onclick=menuData;
+  $('sLook').onclick=()=>{open('Apparence');
+    $('dBody').innerHTML=`<div class="chips" id="looks">${[['auto','Automatique'],['light','Clair'],['dark','Sombre']].map(([k,t])=>`<button data-look="${k}" aria-pressed="${k===mode}">${t}</button>`).join('')}</div><p class="sub" style="margin-top:14px">« Automatique » suit le réglage clair ou sombre de ton téléphone.</p>`;
+    $('looks').onclick=e=>{const b=e.target.closest('[data-look]');if(!b)return;mode=b.dataset.look;try{localStorage.setItem(MODE_KEY,mode)}catch(x){}applyMode(mode);
+      $('looks').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}};
 }
 function addBack(fn,label){const b=el('button','ghost',ic('left')+(label||'Retour'));b.style.marginBottom='8px';b.onclick=fn;$('dBody').prepend(b)}
 function menuFoods(){open('Mes aliments');const n=hiddenFoods().length;

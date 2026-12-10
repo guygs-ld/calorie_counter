@@ -105,19 +105,19 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='5dc8d10ba7',BUILT='10 décembre, 22 h 43';
+const VERSION='b82fc7336e',BUILT='10 décembre, 22 h 53';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
-const BASE_TXT=`Skyr nature ★|62|11|4|4|0.2|0.1|0|0.1|150|pot
+const BASE_TXT=`Skyr nature ★|51.7|9.2|4|4|0.2|0.1|0|0.1|300|portion du plan||plan
 Lait demi-écrémé ★|46|3.3|4.8|4.8|1.6|1|0|0.1|200|verre
-Graines de chia ★|486|22.5|8|0|31|3.3|34|0.04|15|cuillère à soupe
-Beurre de cacahuète non sucré ★|620|30|12|5|50|8|8|0.02|15|cuillère à soupe
+Graines de chia ★|453.3|24.7|8|0|31|3.3|34|0.04|15|portion du plan||plan
+Beurre de cacahuète non sucré ★|613.3|27.3|12|5|50|8|8|0.02|15|portion du plan||plan
 Chocolat noir ★|570|8.5|35|25|43|26|11|0.02|10|carré double
 Protéine végane chocolat ★|374|79|5|1|4|1|3|1.5|30|dose
 Cacao en poudre ★|389|22|14|1.8|21|12|30|0.05|10|cuillère à soupe
-Flocons d'avoine ★|372|14|59|1|7|1.3|10|0.02|40|portion
-Œuf entier|140|12.7|0.3|0.3|9.8|2.6|0|0.36|55|œuf
+Flocons d'avoine ★|367.5|13.0|59|1|7|1.3|10|0.02|40|portion du plan||plan
+Œuf entier|153.3|13.0|0.3|0.3|9.8|2.6|0|0.36|50|œuf||plan
 Blanc d'œuf|48|10.5|0.8|0.7|0.2|0|0|0.4|33|blanc
 Blanc de poulet cuit|150|30|0|0|3|0.9|0|0.2|120|filet
 Cuisse de poulet cuite|210|26|0|0|12|3.3|0|0.25|130|cuisse
@@ -131,32 +131,32 @@ Saucisse de porc|300|15|2|1|26|10|0|2|100|saucisse
 Américain préparé|230|15|3|2|17|3|0|1.5|60|portion
 Saumon cuit|206|22|0|0|13|2.5|0|0.15|120|pavé
 Saumon fumé|180|22|0|0|10|2|0|3|40|tranche
-Thon au naturel|110|25|0|0|1|0.3|0|0.9|100|petite boîte égouttée
+Thon au naturel|113.3|26.0|0|0|1|0.3|0|0.9|150|portion du plan||plan
 Sardines à l'huile|220|24|0|0|14|3|0|0.9|90|boîte égouttée
 Cabillaud cuit|90|20|0|0|0.8|0.2|0|0.25|130|filet
 Crevettes cuites|95|21|0|0|1|0.3|0|2|80|portion
 Moules cuites|120|18|5|0|3|0.6|0|1|150|portion
-Tofu nature|125|13|1.5|0.5|7.5|1.1|1.5|0.02|100|portion
-Tempeh|190|19|8|0|11|2.2|5|0.02|100|portion
-Seitan|120|24|4|0|1.5|0.3|1|1|100|portion
+Tofu nature|122.0|13.5|1.5|0.5|7.5|1.1|1.5|0.02|250|portion du plan||plan
+Tempeh|199.0|17.2|8|0|11|2.2|5|0.02|210|portion du plan||plan
+Seitan|139.3|24.8|4|0|1.5|0.3|1|1|150|portion du plan||plan
 Yaourt nature|62|4|5|5|3|2|0|0.12|125|pot
 Yaourt grec entier|120|4|4|4|10|7|0|0.1|150|pot
-Fromage blanc 0 %|47|8|4|4|0.1|0|0|0.1|150|portion
-Cottage cheese|95|11|3|3|4|2.5|0|0.7|100|portion
+Fromage blanc 0 %|50.0|8.2|4|4|0.1|0|0|0.1|300|portion du plan||plan
+Cottage cheese|80.0|12.0|3|3|4|2.5|0|0.7|200|portion du plan||plan
 Boisson de soja nature|39|3.3|1.5|1|2|0.3|0.6|0.1|200|verre
 Boisson d'amande sans sucre|15|0.5|0.3|0.1|1.2|0.1|0.4|0.13|200|verre
 Boisson d'avoine|45|0.8|7|4|1.5|0.2|0.8|0.1|200|verre
-Emmental|370|28|0|0|29|18|0|0.7|30|portion
+Emmental|370.0|28.0|0|0|29|18|0|0.7|20|portion du plan||plan
 Gouda|356|25|0|0|28|18|0|2|25|tranche
 Mozzarella|250|18|1|1|19|13|0|0.6|125|boule
-Feta|265|16|1|1|22|15|0|2.7|30|portion
-Parmesan|402|36|0|0|29|19|0|1.6|10|cuillère à soupe
+Feta|265.0|15.0|1|1|22|15|0|2.7|20|portion du plan||plan
+Parmesan|405.0|40.0|0|0|29|19|0|1.6|20|portion du plan||plan
 Camembert|290|20|0.5|0.5|23|15|0|1.7|30|portion
 Fromage de chèvre frais|200|11|3|3|16|11|0|1|30|portion
 Crème fraîche 30 %|292|2.3|3|3|30|20|0|0.08|15|cuillère à soupe
 Beurre|745|0.7|0.7|0.7|82|55|0|0.02|10|noisette
 Pain blanc|265|9|52|3|1.5|0.3|3|1.3|35|tranche
-Pain complet|245|10|43|3|3|0.6|7|1.2|35|tranche
+Pain complet|243.3|11.3|43|3|3|0.6|7|1.2|30|tranche||plan
 Baguette|280|9|56|3|1.2|0.3|3|1.6|60|morceau
 Pain de mie|270|8|48|6|4.5|0.8|3|1.1|30|tranche
 Pistolet|290|9|54|3|3.5|0.8|3|1.4|50|pistolet
@@ -165,7 +165,7 @@ Pain au chocolat|430|8|45|13|24|15|3|0.9|70|pièce
 Biscotte|400|11|74|7|6|1.5|4|1.3|8|biscotte
 Cracotte / galette de riz|385|8|82|0.5|3|0.6|3|0.5|9|galette
 Muesli sans sucre ajouté|370|11|60|15|8|1.5|9|0.05|50|portion
-Granola|450|9|62|22|17|4|7|0.2|50|portion
+Granola|428.6|12.0|62|22|17|4|7|0.2|35|portion du plan||plan
 Corn flakes|378|7|84|8|0.9|0.2|3|1.1|30|bol
 Riz blanc cuit|130|2.7|28|0.1|0.3|0.1|0.4|0|150|portion
 Riz complet cuit|123|2.7|25|0.3|1|0.2|1.8|0|150|portion
@@ -173,13 +173,13 @@ Pâtes cuites|150|5.3|30|0.6|0.9|0.2|1.8|0|180|portion
 Pâtes complètes cuites|140|5.8|26|0.8|1.1|0.2|4|0|180|portion
 Quinoa cuit|120|4.4|21|0.9|1.9|0.2|2.8|0|150|portion
 Semoule cuite|120|4|24|0.3|0.5|0.1|1.5|0|150|portion
-Pomme de terre cuite|80|2|17|0.8|0.1|0|1.8|0.01|200|portion
+Pomme de terre cuite|68.0|2.3|17|0.8|0.1|0|1.8|0.01|300|portion du plan||plan
 Purée de pommes de terre|100|2|14|1.5|4|2.5|1.3|0.7|200|portion
 Frites|290|3.5|36|0.3|15|2|3.5|0.6|150|portion
-Patate douce cuite|86|1.6|18|6|0.1|0|3|0.1|200|portion
-Lentilles cuites|115|9|17|0.5|0.5|0.1|7|0|150|portion
-Pois chiches cuits|140|8|20|0.5|2.5|0.3|7|0.1|150|portion
-Haricots rouges cuits|120|8.5|17|0.3|0.6|0.1|7|0.1|150|portion
+Patate douce cuite|70.0|1.3|18|6|0.1|0|3|0.1|300|portion du plan||plan
+Lentilles cuites|111.0|9.4|17|0.5|0.5|0.1|7|0|300|portion du plan||plan
+Pois chiches cuits|131.0|7.7|20|0.5|2.5|0.3|7|0.1|300|portion du plan||plan
+Haricots rouges cuits|98.0|8.7|17|0.3|0.6|0.1|7|0.1|300|portion du plan||plan
 Houmous|290|7.5|11|0.5|23|3|6|1|30|cuillère
 Brocoli cuit|35|2.8|3|1.5|0.4|0.1|3|0.05|150|portion
 Haricots verts cuits|31|1.9|4|2|0.2|0|3.4|0.01|150|portion
@@ -197,29 +197,29 @@ Chicon (endive)|17|1|2|1|0.1|0|2|0.01|150|portion
 Petits pois cuits|78|5.2|10|4|0.4|0.1|5|0.01|120|portion
 Maïs doux|90|3|15|6|1.4|0.2|2.8|0.4|80|portion
 Soupe de légumes|35|1|5|2.5|1|0.2|1.2|0.7|300|bol
-Banane|90|1.1|20|15|0.3|0.1|2.4|0|120|banane
+Banane|90|1.1|20|15|0.3|0.1|2.4|0|60|portion du plan||plan
 Pomme|53|0.3|12|10|0.2|0|2.2|0|150|pomme
 Poire|52|0.4|11|10|0.2|0|3|0|160|poire
 Orange|47|0.9|9|9|0.2|0|2.3|0|150|orange
 Clémentine|47|0.8|9|9|0.2|0|1.7|0|70|clémentine
-Fraises|32|0.7|6|5|0.3|0|2|0|150|bol
+Fraises|32|0.7|6|5|0.3|0|2|0|70|portion du plan||plan
 Framboises|45|1.2|5|4.5|0.7|0|6.5|0|125|barquette
 Myrtilles|57|0.7|12|10|0.3|0|2.4|0|100|portion
 Kiwi|60|1.1|11|9|0.6|0|2.5|0|80|kiwi
 Raisin|70|0.7|16|16|0.2|0|1|0|120|grappe
 Mangue|62|0.8|14|13|0.3|0.1|1.7|0|150|portion
-Ananas|52|0.5|11|10|0.2|0|1.4|0|150|portion
+Ananas|52|0.5|11|10|0.2|0|1.4|0|100|portion du plan||plan
 Dattes|290|2.5|68|64|0.4|0.1|7|0.01|20|datte et demie
 Raisins secs|310|3|72|65|0.5|0.2|5|0.05|30|poignée
-Avocat|160|2|2|0.7|15|3.2|6.7|0.02|100|demi-avocat
+Avocat|200.0|2.0|2|0.7|15|3.2|6.7|0.02|40|portion du plan||plan
 Compote sans sucre ajouté|50|0.3|11|10|0.1|0|2|0|100|pot
-Amandes|620|21|9|4|52|4|12|0.01|30|poignée
-Noix|690|15|7|3|65|6|6.7|0.01|30|poignée
+Amandes|590.0|21.0|9|4|52|4|12|0.01|10|portion du plan||plan
+Noix|690.0|16.0|7|3|65|6|6.7|0.01|10|portion du plan||plan
 Noix de cajou|590|18|27|6|46|9|3|0.03|30|poignée
 Cacahuètes grillées|600|26|13|5|49|8|8|0.4|30|poignée
-Graines de lin|520|20|3|1.5|42|3.7|27|0.08|10|cuillère à soupe
-Graines de courge|575|30|5|1.3|49|8.5|6|0.02|15|cuillère à soupe
-Huile d'olive|900|0|0|0|100|14|0|0|10|cuillère à soupe
+Graines de lin|500.0|20.0|3|1.5|42|3.7|27|0.08|15|portion du plan||plan
+Graines de courge|566.7|34.0|5|1.3|49|8.5|6|0.02|15|portion du plan||plan
+Huile d'olive|900.0|0.0|0|0|100|14|0|0|5|cuillère à café||plan
 Huile de colza|900|0|0|0|100|7|0|0|10|cuillère à soupe
 Mayonnaise|690|1.3|2|1.5|75|6|0|1.2|15|cuillère à soupe
 Ketchup|100|1.2|23|22|0.1|0|0.3|2|15|cuillère à soupe
@@ -227,10 +227,10 @@ Moutarde|150|7|4|2|11|0.7|3|5.5|10|cuillère à café
 Vinaigrette|450|0.5|4|3|48|5|0|1.8|15|cuillère à soupe
 Sauce tomate|50|1.5|7|5|1.5|0.2|1.5|0.9|100|portion
 Sauce soja|60|8|6|1.5|0|0|0.5|14|15|cuillère à soupe
-Miel|320|0.4|80|80|0|0|0|0|10|cuillère à café
+Miel|320|0.4|80|80|0|0|0|0|15|cuillère à soupe||plan
 Sucre|400|0|100|100|0|0|0|0|5|morceau
 Confiture|250|0.4|60|55|0.1|0|1|0|20|cuillère à soupe
-Sirop d'érable|265|0|67|60|0|0|0|0|15|cuillère à soupe
+Sirop d'érable|265|0|67|60|0|0|0|0|15|cuillère à soupe||plan
 Pâte à tartiner chocolat-noisette|540|6|57|56|31|11|3.5|0.1|20|cuillère à soupe
 Speculoos|480|5|72|37|19|8|2|0.9|8|biscuit
 Biscuit sec|450|7|72|22|15|7|3|0.8|10|biscuit
@@ -254,7 +254,41 @@ Soda zéro|1|0|0|0|0|0|0|0.03|330|canette
 Café noir|2|0.1|0|0|0|0|0|0|100|tasse
 Thé sans sucre|1|0|0|0|0|0|0|0|200|tasse
 Bière blonde|43|0.4|3.5|0.2|0|0|0|0|250|verre
-Vin rouge|85|0.1|2.6|0.6|0|0|0|0|125|verre`;
+Vin rouge|85|0.1|2.6|0.6|0|0|0|0|125|verre
+Yaourt grec 0 %|74.0|10.0|4|4|0.3|0.2|0|0.1|250|portion du plan|Produits laitiers|plan
+Philadelphia protéines|87.0|10.8|4|4|2.5|1.7|0|0.8|50|portion du plan|Produits laitiers|plan
+Tofu soyeux|62.9|7.1|1.5|0.5|3|0.5|0.3|0.02|350|portion du plan|Protéines|plan
+Tofu ferme|140.0|15.0|1.5|0.5|8|1.2|1.5|0.02|150|portion du plan|Protéines|plan
+Quorn|105.2|14.0|4.5|0.6|2.6|0.6|5.5|0.3|250|portion du plan|Protéines|plan
+Edamame|93.1|8.9|7|2|4.5|0.6|5|0.02|350|portion du plan|Protéines|plan
+Protéines de soja déshydratées|348.3|52.3|17|8|1.5|0.2|17|0.02|60|portion du plan|Protéines|plan
+Poulet (poids cru)|139.3|20.5|0|0|6.3|1.8|0|0.2|150|portion du plan|Protéines|plan
+Poisson maigre|76.0|17.4|0|0|0.7|0.1|0|0.2|200|portion du plan|Protéines|plan
+Bœuf maigre|98.0|22.8|0|0|0.8|0.3|0|0.15|150|portion du plan|Protéines|plan
+Lentilles vertes sèches|306.4|25.9|48|1.5|1.5|0.2|15|0.02|110|portion du plan|Féculents|plan
+Lentilles corail cuites|117.0|9.5|17|0.5|0.4|0.1|3|0.01|300|portion du plan|Féculents|plan
+Lentilles corail sèches|329.1|29.0|50|2|1.6|0.2|11|0.02|110|portion du plan|Féculents|plan
+Haricots rouges secs|310.8|21.8|45|2|1.1|0.2|22|0.02|120|portion du plan|Féculents|plan
+Pois chiches secs|350.0|19.7|49|10|6|0.6|15|0.05|120|portion du plan|Féculents|plan
+Pain au levain|266.7|9.3|52|2.5|1.5|0.3|4|1.2|30|tranche|Féculents|plan
+Wrap nature|316.7|10.2|52|3|7|2.5|3|1.3|60|wrap|Féculents|plan
+Cracottes complètes|397.1|11.4|70|3|5|1|9|0.7|7|cracotte|Féculents|plan
+Riz cru|346.7|7.3|77|0.2|0.7|0.2|1.3|0|60|portion du plan|Féculents|plan
+Pâtes crues|350.0|12.0|71|3|1.5|0.3|3|0|60|portion du plan|Féculents|plan
+Quinoa cru|331.7|12.0|60|2|6|0.7|7|0|60|portion du plan|Féculents|plan
+Boulgour cru|336.7|11.0|69|0.4|1.3|0.2|12|0|60|portion du plan|Féculents|plan
+Semoule de blé crue|348.3|11.7|71|1.5|1.2|0.2|4|0|60|portion du plan|Féculents|plan
+Légumes (moyenne du plan)|11.5|0.0|2|1.5|0|0|1.5|0|200|portion du plan|Légumes|plan
+Fruits rouges|50.0|1.0|8|6|0.4|0|5|0|100|portion du plan|Fruits|plan
+Pêche / nectarine|42|0.9|9|8|0.2|0|1.6|0|130|fruit|Fruits|plan
+Melon|34|0.8|7.5|7.5|0.2|0|0.9|0.03|90|portion du plan|Fruits|plan
+Grenade surgelée|83|1.7|14|14|1.2|0.1|4|0|60|portion du plan|Fruits|plan
+Noisettes|710.0|16.0|7|4|61|4.5|9.7|0|10|portion du plan|Noix et graines|plan
+Pistaches|540.0|20.7|18|7.5|45|5.5|10|0.01|15|portion du plan|Noix et graines|plan
+Purée d'amandes|586.7|20.7|9|4|53|4.5|10|0.01|15|cuillère à soupe|Noix et graines|plan
+Purée de noisettes|706.7|16.0|8|4|63|4.7|9|0.01|15|cuillère à soupe|Noix et graines|plan
+Œuf dur, toasts beurre de cacahuète et cottage|189.7|13.2|15.3|2.5|8.7|2.4|2.8|0.7|195|assiette|Plats préparés|plan
+Toasts Philadelphia protéiné et œufs brouillés|171.8|11.9|13.2|1.9|7.2|2.0|2.0|0.7|212|assiette|Plats préparés|plan`;
 const ICONS={
 journal:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
 apple:'<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>',
@@ -303,7 +337,7 @@ const MINE={'Skyr nature':'Produits laitiers','Lait demi-écrémé':'Produits la
 const STARTS={'Œuf entier':'Protéines','Yaourt nature':'Produits laitiers','Pain blanc':'Féculents','Brocoli cuit':'Légumes','Banane':'Fruits','Amandes':'Noix et graines',"Huile d'olive":'Sauces et matières grasses','Miel':'Sucré et snacks','Pizza margherita':'Plats préparés',"Jus d'orange":'Boissons'};
 let cat='';
 const BASE=BASE_TXT.split('\n').map(l=>{const a=l.split('|'),n=nm(a[0]),mine=n!==a[0];if(STARTS[n])cat=STARTS[n];
-  return{id:'base-'+slug(n),n,v:a.slice(1,9).map(Number),s:+a[9],sn:a[10],mine,base:true,c:MINE[n]||cat}});
+  return{id:'base-'+slug(n),n,v:a.slice(1,9).map(Number),s:+a[9],sn:a[10],mine,base:true,c:a[11]||MINE[n]||cat,plan:a[12]==='plan'}});
 const CATS=['Légumes','Fruits','Féculents','Protéines','Produits laitiers','Noix et graines','Plats préparés','Sucré et snacks','Sauces et matières grasses','Boissons'],OTHER='Autres';
 const CAT={'Légumes':['carrot','#2f8a3e'],'Fruits':['apple','#d1452f'],'Féculents':['wheat','#b7791f'],'Protéines':['drumstick','#c2366b'],'Produits laitiers':['milk','#2b7bbf'],'Noix et graines':['nut','#8a5a2b'],'Plats préparés':['utensils','#6b4fc8'],'Sucré et snacks':['cookie','#b8458f'],'Sauces et matières grasses':['bottle','#9a7a00'],'Boissons':['collation','#12857a'],[OTHER]:['tag','#5b6380']};
 const cats=()=>{const extra=[...new Set(custom.filter(f=>!f.deleted&&!f.hidden&&f.c).map(f=>f.c))].filter(c=>!CATS.includes(c)&&c!==OTHER).sort((a,b)=>a.localeCompare(b,'fr'));return CATS.concat(extra,OTHER)};
@@ -311,12 +345,22 @@ const bub=(c,h)=>{const[i,col]=CAT[c]||CAT[OTHER];return `<span class="bub" styl
 // ordres de grandeur pour 100 g, puis poids d'une portion normale
 const DISHES=[['Pâtes bolognaise',150,7,18,3,5.5,2,1.8,.8,450],['Pâtes carbonara',210,9,22,1,9.5,4.5,1.3,.9,400],['Pâtes sauce tomate',130,4.5,21,3.5,3,.6,2,.7,400],['Pâtes à la crème',190,6,22,1.5,9,5,1.3,.8,400],['Lasagnes',145,8,13,3,7,3,1.5,.9,400],['Pizza',250,11,30,3,9,4.5,2,1.3,380],['Burger et frites',255,9,27,3,12,3.5,2.5,.9,450],['Viande, féculent et légumes',140,10,13,2,5,1.5,2,.7,450],['Poisson, féculent et légumes',125,9,13,2,4,1,2,.6,450],['Salade repas',120,6,7,2.5,8,2,2,.8,400],['Sandwich garni',240,11,28,3,9,3,2,1.3,250],['Sushis',145,5,28,5,1.5,.3,1,1.2,350],['Plat asiatique (riz ou nouilles)',150,7,20,4,5,1,1.5,1.2,450],['Dessert de restaurant',300,5,35,25,16,9,1.5,.4,130]];
 const MH={matin:'#c97a0a',midi:'#d0661c',collation:'#8a5a2b',soir:'#4b49c8'};
+const PLAN={id:'eve-2026-12',kcal:1900,p:125,g:189,l:65,fib:30,meals:{matin:[350,25],midi:[650,40],collation:[300,25],soir:[600,35]}};
+// import unique du plan de la diététicienne : objectifs, et retour aux valeurs du plan pour les aliments modifiés à la main
+function applyPlan(){
+  if(goals.plan===PLAN.id)return;
+  goals=Object.assign({},goals,{kcal:PLAN.kcal,p:PLAN.p,g:PLAN.g,l:PLAN.l,fib:PLAN.fib,meals:PLAN.meals,plan:PLAN.id,set:true});
+  const g=goals;write('goals',()=>store.goals(g));
+  const ids=new Set(BASE.filter(f=>f.plan).map(f=>f.id));
+  custom.filter(e=>ids.has(e.id)&&!e.hidden&&!e.deleted&&!e.onlyHide).forEach(e=>saveFood({id:e.id,deleted:true}));
+  render();setTimeout(()=>toast('Plan alimentaire importé : objectifs et aliments mis à jour.'),300);
+}
 const MEALS=[['matin','Matin'],['midi','Midi'],['collation','Collation'],['soir','Soir']];
 const NUT=['Calories','Protéines','Glucides','dont sucres','Lipides','dont saturés','Fibres','Sel'];
 
 /* ---------- état ---------- */
 let sel=iso(new Date()),page='journal',monthOpen=false,view=sel.slice(0,7);
-let days={},custom=[],goals={kcal:2000,p:120,g:220,l:65,set:false},favs=null,weights={};
+let days={},custom=[],goals={kcal:1900,p:125,g:189,l:65,fib:30,set:false},favs=null,weights={};
 let store=null,ready=false,sample=null,downloads=null,canImg=false;
 const opened=new Set(),loaded=new Set(),online=!window.claude;
 const empty=()=>({matin:[],midi:[],collation:[],soir:[],water:0,sport:null,sessions:[]});
@@ -364,12 +408,12 @@ async function init(){
     [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
   }
   const id=db&&user?await user.id():null;
-  if(!id){store=localStore();ready=true;status('');render();return}
+  if(!id){store=localStore();ready=true;status('');render();applyPlan();return}
   const root='data/users/'+id,dc=db.collection(root+'/log/days'),fc=db.collection(root+'/lib/foods'),rc=db.collection(root);
   const got={};
   const fail=()=>status('Impossible de lire ton journal. Recharge la page pour réessayer.');
   const timer=setTimeout(fail,10000);
-  const check=k=>{got[k]=true;if(!ready&&['d','f','goals','favs','weights'].every(x=>got[x])){ready=true;clearTimeout(timer);status('')}render()};
+  const check=k=>{got[k]=true;if(!ready&&['d','f','goals','favs','weights'].every(x=>got[x])){ready=true;clearTimeout(timer);status('');applyPlan()}render()};
   const settled=s=>!(s.metadata&&s.metadata.fromCache);
   const doc=(name,apply)=>rc.doc(name).onSnapshot(s=>{if(s.exists)apply(clone(s.data()));if(s.exists||settled(s))check(name)},fail);
   store={
@@ -411,7 +455,7 @@ const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className
 function foodRows(box,list,pick,none){
   box.innerHTML=list.length?'':`<p class="sub">${none||'Aucun aliment trouvé. Tu peux le créer.'}</p>`;
   list.forEach(f=>{const row=el('div','line');
-    const b=el('button','tap',`<b>${esc(nm(f.n))}</b><span class="sub">${fmt(f.v[0])} kcal · ${fmt(f.v[1],1)} g de protéines pour 100 g${f.mine?' · tes valeurs':''}</span>`);b.onclick=()=>pick(f);
+    const b=el('button','tap',`<b>${esc(nm(f.n))}</b><span class="sub">${fmt(f.v[0])} kcal · ${fmt(f.v[1],1)} g de protéines pour 100 g${f.plan?' · plan':f.mine?' · tes valeurs':''}</span>`);b.onclick=()=>pick(f);
     const s=el('button','icon star',ic('star'));const paint=()=>{const on=isFav(f);s.setAttribute('aria-pressed',on);s.setAttribute('aria-label',(on?'Retirer des favoris : ':'Ajouter aux favoris : ')+nm(f.n))};
     s.onclick=()=>{toggleFav(f);paint()};paint();row.append(b,s);box.append(row)});
 }
@@ -438,10 +482,10 @@ function journal(){
   <section class="card hero"><div class="over">Consommé</div><div class="kcal"><b>${fmt(t[0])}</b><span>kcal</span></div><div class="sub">Objectif ${fmt(max)} kcal${out&&goals.addSport!==false?`, dont ${fmt(out)} de sport`:''}</div>
     <div class="bar"><i style="width:${Math.min(100,max?t[0]/max*100:0)}%;background:var(--acc)"></i></div>
     <div class="three">${macro('Protéines',t[1],goals.p)}${macro('Glucides',t[2],goals.g)}${macro('Lipides',t[4],goals.l)}</div>
-    <details><summary>Autres nutriments</summary><p>${[3,5,6,7].map(i=>`${cap(NUT[i])} : ${fmt(t[i],1)} g`).join('<br>')}</p></details>
+    <details><summary>Autres nutriments</summary><p>${[6,3,5,7].map(i=>`${cap(NUT[i])} : ${fmt(t[i],1)} g${i===6&&goals.fib?` sur ${fmt(goals.fib)} g`:''}`).join('<br>')}</p></details>
     ${unknown?`<p class="note">${unknown} plat sans valeurs : le total est sous-estimé.</p>`:''}${goals.set?'':'<p class="note">Objectifs d\'exemple, à ajuster dans Réglages.</p>'}</section>
   <section class="card flush" aria-label="Repas">${MEALS.map(([k,label])=>{const list=day[k],o=opened.has(k)&&list.length;
-    return `<div style="border-top:${k==='matin'?0:'1px solid var(--line)'}"><div class="line" style="border:0">${bub(k,MH[k])}<button class="tap" data-open="${k}" aria-expanded="${!!o}"><b>${label}</b><span class="sub">${list.length?`${fmt(sum(list)[0])} kcal · ${list.length} aliment${list.length>1?'s':''}`:'Rien de noté'}</span></button><button class="icon add" data-add="${k}" aria-label="Ajouter : ${label}" ${off}>${ic('plus')}</button></div>
+    return `<div style="border-top:${k==='matin'?0:'1px solid var(--line)'}"><div class="line" style="border:0">${bub(k,MH[k])}<button class="tap" data-open="${k}" aria-expanded="${!!o}"><b>${label}</b><span class="sub">${mealLine(k,list)}</span></button><button class="icon add" data-add="${k}" aria-label="Ajouter : ${label}" ${off}>${ic('plus')}</button></div>
     ${o?`<div class="items">${list.map((it,i)=>`<div class="line"><button class="tap" data-item="${k}:${i}" ${off}><span>${esc(nm(it.n))}</span><span class="sub">${it.nv?'Valeurs inconnues':`${it.est?'≈ ':''}${fmt(it.q)} g · ${fmt(sum([it])[0])} kcal · ${fmt(sum([it])[1])} g prot.`}</span></button>${ic('right')}</div>`).join('')}</div>`:''}
     ${!list.length&&dayOf(add(sel,-1))[k].length?`<div class="items"><button class="ghost" data-copy="${k}" ${off}>Copier la veille</button></div>`:''}</div>`}).join('')}</section>
   <section class="card flush" aria-label="Activité">
@@ -449,6 +493,9 @@ function journal(){
     <div class="line">${bub('water','#1f7fc0')}<div class="tap"><b>Eau</b><span class="sub">${fmt(day.water*.25,2)} L</span></div><button class="icon" data-water="-1" aria-label="Retirer 0,5 L" ${off||(day.water?'':'disabled')}>${ic('minus')}</button><button class="icon add" data-water="1" aria-label="Ajouter 0,5 L" ${off}>${ic('plus')}</button></div>
   </section>`;
 }
+function mealLine(k,list){const tg=goals.meals&&goals.meals[k],m=sum(list);
+  if(tg)return list.length?`${fmt(m[0])} sur ${fmt(tg[0])} kcal · ${fmt(m[1])} sur ${fmt(tg[1])} g de prot.`:`Objectif ${fmt(tg[0])} kcal · ${fmt(tg[1])} g de prot.`;
+  return list.length?`${fmt(m[0])} kcal · ${list.length} aliment${list.length>1?'s':''}`:'Rien de noté'}
 function go(d){sel=d;view=d.slice(0,7);if(store){store.month(view);store.month(add(d,-6).slice(0,7))}render()}
 
 let query='',filter='';
@@ -512,13 +559,23 @@ function track(){
 }
 const srow=(id,t,d)=>`<div class="line"><button class="tap" id="${id}" ${ready?'':'disabled'}><b>${t}</b><span class="sub">${d}</span></button>${ic('right')}</div>`;
 function settings(){
-  $('view').innerHTML=`<header><div class="over">Application</div><h1>Réglages</h1></header><section class="card flush">${srow('sGoals','Mes objectifs','Calories, macros, poids visé')}${srow('sFoods','Mes aliments','Créer, modifier ou supprimer')}${srow('sLook','Apparence',{auto:'Automatique (comme le téléphone)',light:'Clair',dark:'Sombre'}[mode])}${srow('sData','Données',updateReady?'Mise à jour disponible':'Sauvegarde, export'+(online?', mises à jour':''))}</section>${online?'<p class="sub">Tes données restent sur cet appareil. Produits scannés : <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL).</p>':''}`;
-  $('sGoals').onclick=editGoals;$('sFoods').onclick=menuFoods;$('sData').onclick=menuData;
+  $('view').innerHTML=`<header><div class="over">Application</div><h1>Réglages</h1></header><section class="card flush">${srow('sPlan','Mon plan alimentaire','Repères par repas et idées de repas')}${srow('sGoals','Mes objectifs','Calories, macros, poids visé')}${srow('sFoods','Mes aliments','Créer, modifier ou supprimer')}${srow('sLook','Apparence',{auto:'Automatique (comme le téléphone)',light:'Clair',dark:'Sombre'}[mode])}${srow('sData','Données',updateReady?'Mise à jour disponible':'Sauvegarde, export'+(online?', mises à jour':''))}</section>${online?'<p class="sub">Tes données restent sur cet appareil. Produits scannés : <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL).</p>':''}`;
+  $('sGoals').onclick=editGoals;$('sPlan').onclick=planPage;$('sFoods').onclick=menuFoods;$('sData').onclick=menuData;
   $('sLook').onclick=()=>{open('Apparence');
     $('dBody').innerHTML=`<div class="chips" id="looks">${[['auto','Automatique'],['light','Clair'],['dark','Sombre']].map(([k,t])=>`<button data-look="${k}" aria-pressed="${k===mode}">${t}</button>`).join('')}</div><p class="sub" style="margin-top:14px">« Automatique » suit le réglage clair ou sombre de ton téléphone.</p>`;
     $('looks').onclick=e=>{const b=e.target.closest('[data-look]');if(!b)return;mode=b.dataset.look;try{localStorage.setItem(MODE_KEY,mode)}catch(x){}applyMode(mode);
       $('looks').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}};
 }
+const IDEAS=[['Wrap aux œufs','crudités (carottes râpées, tomate, concombre) et salade de crudités'],['Burrito','wrap, protéines de soja, poivron, haricots rouges, oignon, sauce tomate, coriandre, sauce skyr-citron, un peu de cheddar'],['Mexican bowl','patate douce, protéines de soja, poivron, haricots rouges, oignon, sauce tomate, coriandre, sauce skyr-citron, cheddar'],['Toast cottage cheese','tartines, sauce tomate, cottage cheese, origan, gratinées au four'],['Pita','pita farcie d\'une bonne source de protéines, légumes à côté'],['Poké','riz, tofu, edamame, carottes, radis, concombre, sauce soja, sésame'],['Curry','nouilles ou riz, tofu, curry, légumes, crème 7 % ou soja légère, sauce skyr-citron, coriandre'],['Chili sin carne','protéines de soja ou Quorn, haricots rouges, oignon, poivron ou courgette, épices mexicaines, riz ou wrap, coriandre, cheddar']];
+function planPage(){open('Mon plan alimentaire');
+  const tg=goals.meals||PLAN.meals;
+  $('dBody').innerHTML=`<p class="sub">Plan d'Eve Marchal, diététicienne. Les priorités : les calories et assez de protéines. Les autres valeurs sont des repères.</p>
+  <div class="stats">${[['Calories',fmt(PLAN.kcal)],['Protéines',PLAN.p+' g'],['Glucides',PLAN.g+' g'],['Lipides',PLAN.l+' g']].map(([l,v])=>`<div><span class="sub">${l}</span><b>${v}</b></div>`).join('')}</div><p class="sub">Fibres : plus de ${PLAN.fib} g par jour.</p>
+  <h2 style="margin-top:22px">Par repas</h2>${MEALS.map(([k,l])=>`<div class="mrow"><span>${l}</span><span class="sub">${fmt(tg[k][0])} kcal · ${fmt(tg[k][1])} g de prot.</span></div>`).join('')}
+  <h2 style="margin-top:22px">Composer le dîner et le souper</h2><p>Une source de protéines (30 à 35 g de protéines, environ 300 kcal), des légumes à volonté, un féculent (environ 200 kcal) et une petite matière grasse (45 à 90 kcal).</p>
+  <h2 style="margin-top:22px">Collation de 16 h</h2><p>250 g de skyr ou de yaourt grec 0 %, un fruit (environ 50 kcal) et 40 g de granola, 15 g d'amandes ou 15 g de beurre de cacahuète.</p>
+  <h2 style="margin-top:22px">Idées de repas</h2>${IDEAS.map(([t,d])=>`<div class="mrow" style="display:block;padding:6px 0"><b>${t}</b><div class="sub">${d}</div></div>`).join('')}
+  <p class="sub" style="margin-top:18px">Les aliments du plan sont marqués « plan » dans les listes, avec la portion du plan proposée par défaut.</p>`}
 function addBack(fn,label){const b=el('button','ghost',ic('left')+(label||'Retour'));b.style.marginBottom='8px';b.onclick=fn;$('dBody').prepend(b)}
 function menuFoods(){open('Mes aliments');const n=hiddenFoods().length;
   $('dBody').innerHTML=`<div class="card flush" style="box-shadow:none">${srow('mNew','Créer un aliment','Avec ou sans les valeurs nutritionnelles')}${srow('mEdit','Modifier un aliment','Par catégorie dans l\'onglet Aliments')}${srow('mDel','Supprimer des aliments',n?n+' déjà supprimé'+(n>1?'s':'')+', restaurables':'Retirer de ta liste ceux que tu ne manges pas')}</div>`;
@@ -674,9 +731,10 @@ function aiPane(pane,put){
 }
 
 /* ---------- réglages ---------- */
-function editGoals(){open('Mes objectifs');
-  $('dBody').innerHTML=`<div class="form">${field('gk','Calories par jour',goals.kcal)}${field('gp','Protéines (g)',goals.p)}${field('gg','Glucides (g)',goals.g)}${field('gl','Lipides (g)',goals.l)}${field('gw','Poids visé (kg, facultatif)',goals.weight||'','wide')}<label class="check"><input type="checkbox" id="gsport" ${goals.addSport===false?'':'checked'}>Ajouter les calories du sport à l'objectif du jour</label></div><button class="main" id="gs">Enregistrer</button>`;
-  $('gs').onclick=()=>{goals={kcal:num($('gk').value)||goals.kcal,p:num($('gp').value)||goals.p,g:num($('gg').value)||goals.g,l:num($('gl').value)||goals.l,weight:num($('gw').value),addSport:$('gsport').checked,set:true};write('goals',()=>store.goals(goals));close();render();toast('Objectifs enregistrés.')}}
+function editGoals(){open('Mes objectifs');setTimeout(()=>{const b=$('gplan');if(b)b.onclick=()=>{[['gk',PLAN.kcal],['gp',PLAN.p],['gg',PLAN.g],['gl',PLAN.l],['gf',PLAN.fib]].forEach(([id,v])=>$(id).value=v);MEALS.forEach(([k])=>{$('gm'+k).value=PLAN.meals[k][0];$('gq'+k).value=PLAN.meals[k][1]});toast('Valeurs du plan remises. Enregistre pour valider.')}},0);
+  $('dBody').innerHTML=`<div class="form">${field('gk','Calories par jour',goals.kcal)}${field('gp','Protéines (g)',goals.p)}${field('gg','Glucides (g)',goals.g)}${field('gl','Lipides (g)',goals.l)}${field('gf','Fibres (g)',goals.fib||'')}${field('gw','Poids visé (kg)',goals.weight||'')}<details class="wide"><summary><b>Objectifs par repas</b></summary><div class="form">${MEALS.map(([k,l])=>{const tg=goals.meals&&goals.meals[k]||['',''];return field('gm'+k,l+' (kcal)',tg[0])+field('gq'+k,l+' (g de prot.)',tg[1])}).join('')}</div><button class="ghost" id="gplan" type="button">Reprendre les objectifs du plan</button></details><label class="check"><input type="checkbox" id="gsport" ${goals.addSport===false?'':'checked'}>Ajouter les calories du sport à l'objectif du jour</label></div><button class="main" id="gs">Enregistrer</button>`;
+  $('gs').onclick=()=>{goals={kcal:num($('gk').value)||goals.kcal,p:num($('gp').value)||goals.p,g:num($('gg').value)||goals.g,l:num($('gl').value)||goals.l,weight:num($('gw').value),fib:num($('gf').value),addSport:$('gsport').checked,set:true,plan:goals.plan,
+    meals:Object.fromEntries(MEALS.map(([k])=>[k,[num($('gm'+k).value),num($('gq'+k).value)]]).filter(([,v])=>v[0]||v[1]))};write('goals',()=>store.goals(goals));close();render();toast('Objectifs enregistrés.')}}
 async function download(name,text,type){
   if(!online){if(!downloads){toast('Téléchargement indisponible ici.');return}try{await downloads.save({filename:name,data:text})}catch(e){toast("Le fichier n'a pas été enregistré.")}return}
   const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}

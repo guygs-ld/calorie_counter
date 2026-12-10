@@ -83,6 +83,9 @@ dialog::backdrop{background:#0F172A80}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--card);border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px);min-height:52px}
 #toast[hidden]{display:none}#toast button{color:var(--ink);border:0}
 dialog #toast{bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 8px}.stats b{display:block;font-size:17px}
+.meal{border-top:1px solid var(--line);padding:12px 0 6px}.mh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:4px}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0}.mrow span:first-child{min-width:0;overflow-wrap:anywhere}.mrow .sub{flex:none;text-align:right}
 .note{background:var(--warn-bg);color:var(--warn-t);border-radius:10px;padding:8px 12px;font-size:14px;margin:14px 0 0}
 .search{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);gap:8px}
 .form label.check,label.check{display:flex;gap:10px;align-items:center;font-weight:500;color:var(--ink);grid-column:1/-1}
@@ -102,7 +105,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='a380b29d9e',BUILT='10 décembre, 17 h 29';
+const VERSION='af4607e331',BUILT='10 décembre, 17 h 35';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -483,10 +486,23 @@ function chart(pts){
   const xy=pts.map(([d,k])=>[44+(parse(d)-t0)/span*266,10+(hi-k)/(hi-lo)*110]);
   return `<svg viewBox="0 0 320 150" style="width:100%" role="img" aria-label="Évolution du poids">${[hi,(hi+lo)/2,lo].map(k=>{const y=10+(hi-k)/(hi-lo)*110;return `<path d="M40 ${y}H314" stroke="var(--line)"/><text x="0" y="${y+4}" font-size="11" fill="var(--mut)">${fmt(k,1)}</text>`}).join('')}<polyline points="${xy.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>${xy.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="var(--acc)"/>`).join('')}<text x="40" y="144" font-size="11" fill="var(--mut)">${dfmt(pts[0][0],{day:'numeric',month:'short'})}</text><text x="314" y="144" font-size="11" text-anchor="end" fill="var(--mut)">${dfmt(pts.at(-1)[0],{day:'numeric',month:'short'})}</text></svg>`;
 }
+let rDay=null;
+function dailyCard(){
+  const d=rDay||sel,day=dayOf(d),t=total(d),has=items(d).length;
+  const stat=(l,v)=>`<div><span class="sub">${l}</span><b>${v}</b></div>`;
+  const extra=[day.sessions.length?`Sport : ${fmt(burned(d))} kcal dépensées`:day.sport?'Sport : oui':'',day.water?`Eau : ${fmt(day.water*.25,2)} L`:''].filter(Boolean).join(' · ');
+  return `<section class="card"><div class="head"><div><h2>Repas journalier</h2><div class="sub">${cap(dfmt(d,{weekday:'long',day:'numeric',month:'long'}))}</div></div><button class="icon" data-rday="-1" aria-label="Jour précédent">${ic('left')}</button><button class="icon" data-rday="1" aria-label="Jour suivant">${ic('right')}</button></div>
+  ${has?`<div class="stats">${stat('Calories',fmt(t[0]))}${stat('Protéines',fmt(t[1])+' g')}${stat('Glucides',fmt(t[2])+' g')}${stat('Lipides',fmt(t[4])+' g')}</div>
+  <p class="sub" style="margin:0 0 6px">Sucres ${fmt(t[3],1)} g · Saturés ${fmt(t[5],1)} g · Fibres ${fmt(t[6],1)} g · Sel ${fmt(t[7],1)} g</p>
+  ${MEALS.map(([k,l])=>{const list=day[k];if(!list.length)return'';const m=sum(list);
+    return `<div class="meal"><div class="mh"><span class="over">${l}</span><span class="sub">${fmt(m[0])} kcal · P ${fmt(m[1])} · G ${fmt(m[2])} · L ${fmt(m[4])}</span></div>${list.map(it=>`<div class="mrow"><span>${esc(nm(it.n))}</span><span class="sub">${it.nv?'valeurs inconnues':`${it.est?'≈ ':''}${fmt(it.q)} g · ${fmt(sum([it])[0])} kcal`}</span></div>`).join('')}</div>`}).join('')}`
+  :'<p class="sub" style="margin-top:12px">Rien de noté ce jour-là.</p>'}
+  ${extra?`<p class="sub" style="border-top:1px solid var(--line);padding-top:12px;margin-bottom:0">${extra}</p>`:''}</section>`;
+}
 function track(){
   const pts=Object.entries(weights).sort(),last=pts.at(-1),diff=last?last[1]-pts[0][1]:0;
   const w=[...Array(7)].map((_,i)=>add(iso(new Date()),i-6)),vals=w.map(total),f=vals.filter(v=>v[0]),max=Math.max(goals.kcal,...vals.map(v=>v[0]));
-  $('view').innerHTML=`<header><div class="over">Évolution</div><h1>Suivi</h1></header>
+  $('view').innerHTML=`<header><div class="over">Évolution</div><h1>Suivi</h1></header>${dailyCard()}
   <section class="card"><div class="head"><div><h2>Poids</h2><div class="sub">${last?'Dernière pesée le '+dfmt(last[0],{day:'numeric',month:'long'}):'Aucune pesée'}</div></div><button class="main" data-weight ${ready?'':'disabled'}>Noter</button></div>
     ${last?`<div class="big">${fmt(last[1],1)} <span style="font-size:20px">kg</span></div><p class="sub">${pts.length>1?`${diff>0?'+':diff<0?'−':''}${fmt(Math.abs(diff),1)} kg depuis la première pesée`:''}${goals.weight?`${pts.length>1?' · ':''}objectif ${fmt(goals.weight,1)} kg`:''}</p>`:''}${chart(pts)}
     ${pts.length?`<details><summary class="sub">Historique</summary>${pts.slice().reverse().map(([d,k])=>`<div class="line"><div class="tap">${dfmt(d,{day:'numeric',month:'long',year:'numeric'})}</div><b>${fmt(k,1)} kg</b><button class="icon" data-delw="${d}" aria-label="Supprimer cette pesée">${ic('x')}</button></div>`).join('')}</details>`:''}</section>
@@ -543,6 +559,7 @@ $('view').onclick=e=>{
   if(d.water)mutate(sel,x=>x.water=Math.max(0,x.water+2*d.water));
   if(d.sport!==undefined)editSport();
   if(d.weight!==undefined)editWeight(page==='journal'?sel:iso(new Date()));
+  if(d.rday){rDay=add(rDay||sel,+d.rday);if(store)store.month(rDay.slice(0,7));render()}
   if(d.delw){const k=d.delw,old=weights[k];setWeight(k,0);toast('Pesée supprimée.',()=>setWeight(k,old))}
 };
 function setWeight(d,kg){const w=Object.assign({},weights);if(kg)w[d]=kg;else delete w[d];weights=w;write('weights',()=>store.weights(w));render()}

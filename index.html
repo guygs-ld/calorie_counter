@@ -105,7 +105,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='af4607e331',BUILT='10 décembre, 17 h 35';
+const VERSION='5dc8d10ba7',BUILT='10 décembre, 22 h 43';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -606,7 +606,7 @@ function openAdd(meal){
         try{const r=await offSearch(q);if(!msg.isConnected)return;foodRows($('results'),r,quantity,'Aucun produit avec des valeurs.');msg.textContent=''}
         catch(e){msg.textContent='Open Food Facts ne répond pas. Réessaie dans une minute.'}finally{btn.disabled=false}}}
     if(k==='fav'){const ids=favIds();foodRows(pane,foods().filter(f=>ids.includes(f.id)),quantity,'Aucun favori. Touche l\'étoile à côté d\'un aliment.')}
-    if(k==='recent'){const seen=new Map();Object.keys(days).sort().reverse().forEach(d=>items(d).forEach(it=>{if(!it.nv&&!seen.has(it.n))seen.set(it.n,Object.assign({s:it.q},it))}));
+    if(k==='recent'){const seen=new Map();Object.keys(days).sort().reverse().forEach(d=>items(d).forEach(it=>{if(!it.nv&&!seen.has(it.n)){const cur=findFood(it);seen.set(it.n,Object.assign({},cur||it,{s:it.q,sn:'comme la dernière fois'}))}}));
       foodRows(pane,[...seen.values()].slice(0,25),quantity,'Les aliments que tu notes apparaîtront ici.')}
     if(k==='more'){const opts=[];if(online)opts.push(['scan','Scanner un code-barres','Caméra, photo ou chiffres']);
       opts.push(['new','Créer un aliment','Avec ou sans les valeurs nutritionnelles']);if(!online&&sample)opts.push(['ai','Estimer un repas','Décris-le, Claude fait une estimation']);
@@ -637,7 +637,7 @@ function dishForm(box,done,put){
 }
 function foodForm(box,f,done,defCat){
   const cur=f&&f.c||defCat||OTHER,list=cats().includes(cur)?cats():cats().concat(cur);
-  box.innerHTML=`<p class="sub">Valeurs pour 100 g ou 100 ml. Laisse vide ce que tu ignores.</p>${sample&&canImg?'<p class="sub">Remplir depuis une photo de l\'étiquette (utilise ton quota Claude)<input type="file" id="label" accept="image/jpeg,image/png,image/webp"></p>':''}<div class="form"><label class="wide">Nom<input id="fn" maxlength="80" value="${f?esc(f.n):''}"></label><label class="wide">Catégorie<select id="fcat">${list.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">Nouvelle catégorie…</option></select></label><label class="wide" id="fcatL" hidden>Nom de la nouvelle catégorie<input id="fcatN" maxlength="40"></label>${NUT.map((n,i)=>field('f'+i,cap(n)+(i?' (g)':' (kcal)'),f&&f.v[i]!==''?+f.v[i]:'')).join('')}${field('fs','Poids d\'une portion (g)',f&&f.s?+f.s:'','wide')}</div><button class="main" id="mk">Enregistrer</button> <span class="sub" id="err" role="status"></span>`;
+  box.innerHTML=`<p class="sub">Laisse vide ce que tu ignores.</p>${sample&&canImg?'<p class="sub">Remplir depuis une photo de l\'étiquette (utilise ton quota Claude)<input type="file" id="label" accept="image/jpeg,image/png,image/webp"></p>':''}<div class="form"><label class="wide">Nom<input id="fn" maxlength="80" value="${f?esc(f.n):''}"></label><label class="wide">Catégorie<select id="fcat">${list.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">Nouvelle catégorie…</option></select></label><label class="wide" id="fcatL" hidden>Nom de la nouvelle catégorie<input id="fcatN" maxlength="40"></label><label class="wide">Les valeurs saisies sont pour<select id="fbasis"><option value="100">100 g ou 100 ml</option><option value="portion">une portion (son poids est demandé plus bas)</option></select></label>${NUT.map((n,i)=>field('f'+i,cap(n)+(i?' (g)':' (kcal)'),f&&f.v[i]!==''?+f.v[i]:'')).join('')}${field('fs','Poids d\'une portion (g)',f&&f.s?+f.s:'','wide')}</div><button class="main" id="mk">Enregistrer</button> <span class="sub" id="err" role="status"></span>`;
   if($('label'))$('label').onchange=async e=>{const file=e.target.files[0];if(!file)return;const err=$('err'),input=e.target;err.textContent='Lecture de l\'étiquette…';abort=new AbortController();
     try{const r=await sample.json('Lis le tableau nutritionnel sur cette photo. Réponds uniquement en JSON : {"n":nom du produit ou "","v":[kcal,protéines,glucides,sucres,lipides,saturés,fibres,sel]} pour 100 g ou 100 ml. Mets null pour chaque valeur illisible ou absente, sans la deviner.',{images:file,signal:abort.signal});
       if(!input.isConnected)return;if(!r||!Array.isArray(r.v)||r.v.every(x=>x===null)){err.textContent='Tableau illisible. Reprends la photo.';return}
@@ -646,13 +646,17 @@ function foodForm(box,f,done,defCat){
   $('fcat').onchange=()=>{$('fcatL').hidden=$('fcat').value!=='__new';if(!$('fcatL').hidden)$('fcatN').focus()};
   $('mk').onclick=()=>{const n=$('fn').value.trim();if(!n){$('err').textContent='Donne un nom à cet aliment.';return}
     const c=$('fcat').value==='__new'?$('fcatN').value.trim():$('fcat').value;if(!c){$('err').textContent='Donne un nom à la nouvelle catégorie.';return}
-    const x={id:f&&f.id?f.id:uid(),n,v:NUT.map((_,i)=>num($('f'+i).value)),s:num($('fs').value),sn:f&&f.sn||'portion',c};saveFood(x);done(x)};
+    const s0=num($('fs').value),per=$('fbasis').value==='portion';
+    if(per&&!s0){$('err').textContent="Indique le poids d'une portion pour convertir en valeurs pour 100 g.";$('fs').focus();return}
+    const x={id:f&&f.id?f.id:uid(),n,v:NUT.map((_,i)=>{const v=num($('f'+i).value);return per?Math.round(v*1000/s0)/10:v}),s:s0,sn:f&&f.sn||'portion',c};saveFood(x);done(x)};
+  $('fbasis').onchange=()=>{const per=$('fbasis').value==='portion';$('fs').closest('label').firstChild.textContent=per?"Poids d'une portion (g), obligatoire":"Poids d'une portion (g)";$('err').textContent=per?'Les valeurs seront converties pour 100 g à l\'enregistrement.':''};
 }
-function editFood(f){open('Modifier un aliment');const date=sel,body=$('dBody');
-  foodForm(body,f,x=>{const same=it=>it.id===x.id||nm(it.n)===f.n;
-    if($('applyDay').checked&&items(date).some(same))mutate(date,d=>MEALS.forEach(([k])=>d[k]=d[k].map(it=>same(it)?{id:x.id,n:x.n,v:x.v,q:it.q}:it)));
-    close();render();toast('Aliment modifié.')});
-  $('mk').before(el('p','',`<label class="check"><input type="checkbox" id="applyDay">Corriger aussi les repas du ${dfmt(date,{day:'numeric',month:'long'})}</label>`));
+function editFood(f){open('Modifier un aliment');const body=$('dBody');
+  const same=it=>!it.nv&&(it.id===f.id||nm(it.n)===f.n),hits=Object.keys(days).filter(d=>items(d).some(same)),n=hits.reduce((a,d)=>a+items(d).filter(same).length,0),pl=k=>k>1?'s':'';
+  foodForm(body,f,x=>{const all=n&&$('applyAll').checked;
+    if(all)hits.forEach(d=>mutate(d,dd=>MEALS.forEach(([k])=>dd[k]=dd[k].map(it=>same(it)?Object.assign({},it,{id:x.id,n:x.n,v:x.v,est:false}):it))));
+    close();render();toast(all?`Aliment modifié, ${n} entrée${pl(n)} corrigée${pl(n)}.`:'Aliment modifié.')});
+  if(n)$('mk').before(el('p','',`<label class="check"><input type="checkbox" id="applyAll" checked>Recalculer aussi ${n} entrée${pl(n)} déjà notée${pl(n)} (${hits.length} jour${pl(hits.length)})</label>`));
   if(f.edited||!f.base){const del=el('button','ghost',f.base?"Rétablir les valeurs d'origine":'Supprimer cet aliment');del.style.color='var(--bad)';
     del.onclick=()=>{const old=custom.find(x=>x.id===f.id);saveFood(Object.assign({},old,{deleted:true}));close();render();toast(f.base?'Valeurs rétablies.':'Aliment supprimé.',()=>{saveFood(old);render()})};body.append(el('p'),del)}
 }

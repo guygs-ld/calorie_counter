@@ -91,6 +91,11 @@ dialog::backdrop{background:#0F172A80}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--card);border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px);min-height:52px}
 #toast[hidden]{display:none}#toast button{color:var(--ink);border:0}
 dialog #toast{bottom:16px}
+.photo{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--field);border-radius:16px;padding:14px 16px;margin:6px 0 4px;cursor:pointer}
+.photo input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.photo svg.i{color:var(--acc);width:26px;height:26px}.photo>span,.photo b{display:block}
+.photo:focus-within{outline:2.5px solid var(--acc);outline-offset:2px}.photo.busy{opacity:.6;pointer-events:none}
+#shot img{display:block;max-width:100%;max-height:260px;margin:10px auto 0;border-radius:12px;border:1px solid var(--line)}
+input.missing{border-color:var(--warn);background:var(--warn-bg)}
 #results>.line,#flist .line,#dl>.line{content-visibility:auto;contain-intrinsic-size:auto 66px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 8px}.stats b{display:block;font-size:17px}
 .meal{border-top:1px solid var(--line);padding:12px 0 6px}.mh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:4px}
@@ -114,7 +119,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='dfe0c18442',BUILT='12 décembre, 12 h 06';
+const VERSION='09d8015b4d',BUILT='12 décembre, 19 h 19';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -314,6 +319,7 @@ soir:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
 sport:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
 water:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
 minus:'<path d="M5 12h14"/>',
+camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
 down:'<path d="m6 9 6 6 6-6"/>',
 barcode:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10M12 7v10M16 7v10"/>',
 trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
@@ -616,10 +622,10 @@ function scanCreate(){open('Scanner un code-barres');
     $('dBody').prepend(el('p','note',missing&&missing.length?esc('Vérifie avec l\'emballage. Non renseigné sur Open Food Facts : '+missing.join(', ')+'.'):'Valeurs trouvées sur Open Food Facts. Choisis une catégorie puis enregistre.'))});
 }
 function menuFoods(){open('Mes aliments');const n=hiddenFoods().length;
-  $('dBody').innerHTML=`<div class="card flush" style="box-shadow:none">${online?srow('mScan','Scanner un code-barres','Crée l\'aliment à partir de son emballage'):''}${srow('mNew','Créer un aliment','Avec ou sans les valeurs nutritionnelles')}${srow('mEdit','Modifier un aliment','Par catégorie dans l\'onglet Aliments')}${srow('mDel','Supprimer des aliments',n?n+' déjà supprimé'+(n>1?'s':'')+', restaurables':'Retirer de ta liste ceux que tu ne manges pas')}</div>`;
+  $('dBody').innerHTML=`<div class="card flush" style="box-shadow:none">${online?srow('mScan','Scanner un code-barres','Crée l\'aliment à partir de son emballage'):''}${canPhoto()?srow('mPhoto','Photo de l\'étiquette','Crée l\'aliment à partir du tableau nutritionnel'):''}${srow('mNew','Créer un aliment','Avec ou sans les valeurs nutritionnelles')}${srow('mEdit','Modifier un aliment','Par catégorie dans l\'onglet Aliments')}${srow('mDel','Supprimer des aliments',n?n+' déjà supprimé'+(n>1?'s':'')+', restaurables':'Retirer de ta liste ceux que tu ne manges pas')}</div>`;
   $('mNew').onclick=()=>{open('Créer un aliment');createPane($('dBody'),()=>{close();render();toast('Aliment créé.')});addBack(menuFoods)};
   $('mEdit').onclick=()=>{close();page='foods';filter='';nav();render()};
-  $('mDel').onclick=deleteFoods;if($('mScan'))$('mScan').onclick=scanCreate;
+  $('mDel').onclick=deleteFoods;if($('mScan'))$('mScan').onclick=scanCreate;if($('mPhoto'))$('mPhoto').onclick=()=>{open('Créer un aliment');createPane($('dBody'),()=>{close();render();toast('Aliment créé.')});addBack(menuFoods);if($('label'))$('label').click()};
 }
 function hiddenFoods(){return custom.filter(e=>e.hidden).map(e=>{const b=BASE.find(x=>x.id===e.id);return b?Object.assign({},b,e.onlyHide?{}:e):Object.assign({c:OTHER},e)})}
 function removeFood(f){const e=custom.find(x=>x.id===f.id);saveFood(e?Object.assign({},e,{hidden:true}):{id:f.id,hidden:true,onlyHide:true})}
@@ -704,10 +710,10 @@ function openAdd(meal){
     if(k==='recent'){const seen=new Map();Object.keys(days).sort().reverse().forEach(d=>items(d).forEach(it=>{if(!it.nv&&!seen.has(it.n)){const cur=findFood(it);seen.set(it.n,Object.assign({},cur||it,{s:it.q,sn:'comme la dernière fois'}))}}));
       foodRows(pane,[...seen.values()].slice(0,25),quantity,'Les aliments que tu notes apparaîtront ici.')}
     if(k==='more'){const opts=[];if(online)opts.push(['scan','Scanner un code-barres','Caméra, photo ou chiffres']);
-      opts.push(['new','Créer un aliment','Avec ou sans les valeurs nutritionnelles']);if(!online&&sample)opts.push(['ai','Estimer un repas','Décris-le, Claude fait une estimation']);
+      if(canPhoto())opts.push(['photo','Photo de l\'étiquette','Les valeurs se remplissent toutes seules']);opts.push(['new','Créer un aliment','Avec ou sans les valeurs nutritionnelles']);if(!online&&sample)opts.push(['ai','Estimer un repas','Décris-le, Claude fait une estimation']);
       pane.innerHTML=opts.map(([k2,t,d])=>`<div class="line"><button class="tap" data-go="${k2}"><b>${t}</b><span class="sub">${d}</span></button>${ic('right')}</div>`).join('');
       pane.onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const k2=b.dataset.go;pane.onclick=null;pane.innerHTML='';const box=el('div');const bk=el('button','ghost',ic('left')+'Autres options');bk.onclick=()=>tab('more');pane.append(bk,box);
-        if(k2==='new')createPane(box,quantity,put);if(k2==='scan')scanPane(box,quantity);if(k2==='ai')aiPane(box,put)}}
+        if(k2==='new'||k2==='photo')createPane(box,quantity,put);if(k2==='photo'&&$('label'))$('label').click();if(k2==='scan')scanPane(box,quantity);if(k2==='ai')aiPane(box,put)}}
     if(k==='scan')scanPane(pane,quantity);
     if(k==='ai')aiPane(pane,put);
   }
@@ -730,14 +736,72 @@ function dishForm(box,done,put){
   $('pok').onclick=()=>{const x=get();if(put)put([Object.assign({est:true},x)]);else{const f={id:uid(),n:x.n,v:x.v,s:x.q,sn:'assiette',c:'Plats préparés'};saveFood(f);done(f)}};
   if(put)$('pnone').onclick=()=>put([{n:get().n,v:[0,0,0,0,0,0,0,0],q:0,nv:true}]);
 }
+// analyse du texte lu sur une étiquette : valeurs de la première colonne (pour 100 g)
+function parseLabel(text){
+  const v=Array(8).fill(null);
+  const t=String(text).toLowerCase().replace(/[‚،]/g,',')
+    .replace(/(^|[\s<(:|])[oq](?=[.,]?\d)/g,'$10')
+    .replace(/(\d)\s*[,·]\s*(\d)/g,'$1.$2')
+    .replace(/\btraces?\b/g,'0');
+  const lines=t.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  // une valeur ; un « g » lu comme « 9 » collé au nombre est retiré
+  const val=s=>{s=s.replace(/(^|\s)([l|!i]+)(?=[\d.]*\s*[gq](?![a-z]))/,(_,a,b)=>a+'1'.repeat(b.length));const m=s.match(/(\d+(?:\.\d+)?)(\s*[gq](?![a-z]))?/);if(!m)return null;
+    let x=m[1];if(!m[2]&&x.length>1&&x.endsWith('9'))x=x.slice(0,-1).replace(/\.$/,'');return x===''?null:+x};
+  // énergie : kcal écrites, sinon le nombre qui vaut kJ ÷ 4,184, sinon le calcul depuis les kJ
+  const ei=lines.findIndex(l=>/[ée]nergi|energy|valeur [ée]nerg|kcal/.test(l));
+  const zone=ei<0?t:lines.slice(ei,ei+2).join(' ');
+  const kc=zone.match(/(\d+(?:\.\d+)?)\s*k\s*ca/)||t.match(/(\d+(?:\.\d+)?)\s*k\s*ca[l1i]/);
+  if(kc)v[0]=+kc[1];
+  else if(ei>=0){const ns=(zone.match(/\d+(?:\.\d+)?/g)||[]).map(Number),kj=zone.match(/(\d+(?:\.\d+)?)\s*k\s*[j\]i]/);
+    const base=kj?+kj[1]:ns[0];
+    const pair=base&&ns.find(n=>n!==base&&Math.abs(n-base/4.184)<=Math.max(3,n*.04));
+    if(pair)v[0]=pair;else if(kj)v[0]=Math.round(+kj[1]/4.184)}
+  const RULES=[[3,/dont\s*sucres|sucres|sugars/,null],[5,/satur/,null],[1,/prot[eé]in|protein/,null],
+    [2,/glucides|carbohydrate|hydrates?\s*de\s*carbone/,/sucres|sugars/],[4,/mati[eèé]res?\s*grasses|lipides|graisses|\bfat\b/,/satur/],
+    [6,/fibres?\b|fibre/,null],[7,/(^|[^a-z])(sel|salt)\b/,null]];
+  for(const [i,re,not] of RULES){
+    for(const l of lines){const m=l.match(re);if(!m||(not&&not.test(l)))continue;
+      const n=val(l.slice(m.index+m[0].length));if(n!==null){v[i]=n;break}}}
+  // valeurs impossibles pour 100 g : laissées vides
+  if(v[0]!==null&&v[0]>950)v[0]=null;
+  for(let i=1;i<8;i++)if(v[i]!==null&&v[i]>100)v[i]=null;
+  if(v[3]!==null&&v[2]!==null&&v[3]>v[2])v[3]=null;
+  if(v[5]!==null&&v[4]!==null&&v[5]>v[4])v[5]=null;
+  return v;
+}
+const canPhoto=()=>!!(sample&&canImg)||online;
+let ocrP=null;
+function ocrLib(){return ocrP||(ocrP=new Promise((ok,ko)=>{const t=el('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{ocrP=null;t.remove();ko(new Error('lib'))};document.head.append(t)}))}
+async function prepImage(file){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}),sc=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+  const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.3)';x.drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();return c}
+async function readLabel(file,say,signal){
+  if(sample&&canImg){say('Lecture par Claude…');
+    const r=await sample.json('Lis le tableau nutritionnel sur cette photo. Réponds uniquement en JSON : {"n":nom du produit ou "","v":[kcal,protéines,glucides,sucres,lipides,saturés,fibres,sel]} pour 100 g ou 100 ml. Mets null pour chaque valeur illisible ou absente, sans la deviner.',{images:file,signal});
+    return{n:r&&r.n?String(r.n).slice(0,80):'',v:r&&Array.isArray(r.v)?NUT.map((_,i)=>r.v[i]==null?null:num(r.v[i])):Array(8).fill(null)}}
+  say('Préparation de la lecture… (la première fois, environ 4 Mo à télécharger)');
+  await ocrLib();const img=await prepImage(file).catch(()=>file);
+  const w=await Tesseract.createWorker('fra+eng',1,{logger:m=>{if(m.status==='recognizing text')say('Lecture de la photo… '+Math.round(m.progress*100)+' %')}});
+  try{await w.setParameters({tessedit_pageseg_mode:'6'});const{data}=await w.recognize(img);return{n:'',v:parseLabel(data.text)}}
+  finally{w.terminate()}
+}
 function foodForm(box,f,done,defCat){
   const cur=f&&f.c||defCat||OTHER,list=cats().includes(cur)?cats():cats().concat(cur);
-  box.innerHTML=`<p class="sub">Laisse vide ce que tu ignores.</p>${sample&&canImg?'<p class="sub">Remplir depuis une photo de l\'étiquette (utilise ton quota Claude)<input type="file" id="label" accept="image/jpeg,image/png,image/webp"></p>':''}<div class="form"><label class="wide">Nom<input id="fn" maxlength="80" value="${f?esc(f.n):''}"></label><label class="wide">Catégorie<select id="fcat">${list.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">Nouvelle catégorie…</option></select></label><label class="wide" id="fcatL" hidden>Nom de la nouvelle catégorie<input id="fcatN" maxlength="40"></label><label class="wide">Les valeurs saisies sont pour<select id="fbasis"><option value="100">100 g ou 100 ml</option><option value="portion">une portion (son poids est demandé plus bas)</option></select></label>${NUT.map((n,i)=>field('f'+i,cap(n)+(i?' (g)':' (kcal)'),f&&f.v[i]!==''?+f.v[i]:'')).join('')}${field('fs','Poids d\'une portion (g)',f&&f.s?+f.s:'','wide')}</div><button class="main" id="mk">Enregistrer</button> <span class="sub" id="err" role="status"></span>`;
-  if($('label'))$('label').onchange=async e=>{const file=e.target.files[0];if(!file)return;const err=$('err'),input=e.target;err.textContent='Lecture de l\'étiquette…';abort=new AbortController();
-    try{const r=await sample.json('Lis le tableau nutritionnel sur cette photo. Réponds uniquement en JSON : {"n":nom du produit ou "","v":[kcal,protéines,glucides,sucres,lipides,saturés,fibres,sel]} pour 100 g ou 100 ml. Mets null pour chaque valeur illisible ou absente, sans la deviner.',{images:file,signal:abort.signal});
-      if(!input.isConnected)return;if(!r||!Array.isArray(r.v)||r.v.every(x=>x===null)){err.textContent='Tableau illisible. Reprends la photo.';return}
-      if(!$('fn').value&&r.n)$('fn').value=String(r.n).slice(0,80);NUT.forEach((_,i)=>$('f'+i).value=r.v[i]==null?'':num(r.v[i]));err.textContent='Vérifie avec l\'emballage, puis enregistre.'}
-    catch(x){if(x.code!=='cancelled'&&input.isConnected)err.textContent='La lecture a échoué. Saisis les valeurs.'}};
+  box.innerHTML=`<p class="sub">Laisse vide ce que tu ignores.</p>${canPhoto()?`<label class="photo"><input type="file" id="label" accept="image/*" capture="environment">${ic('camera')}<span><b>Photo du tableau nutritionnel</b><span class="sub">${sample&&canImg?'Claude lit les valeurs (utilise ton quota)':'Les valeurs pour 100 g se remplissent toutes seules'}</span></span></label><div id="shot"></div>`:''}<div class="form"><label class="wide">Nom<input id="fn" maxlength="80" value="${f?esc(f.n):''}"></label><label class="wide">Catégorie<select id="fcat">${list.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">Nouvelle catégorie…</option></select></label><label class="wide" id="fcatL" hidden>Nom de la nouvelle catégorie<input id="fcatN" maxlength="40"></label><label class="wide">Les valeurs saisies sont pour<select id="fbasis"><option value="100">100 g ou 100 ml</option><option value="portion">une portion (son poids est demandé plus bas)</option></select></label>${NUT.map((n,i)=>field('f'+i,cap(n)+(i?' (g)':' (kcal)'),f&&f.v[i]!==''?+f.v[i]:'')).join('')}${field('fs','Poids d\'une portion (g)',f&&f.s?+f.s:'','wide')}</div><button class="main" id="mk">Enregistrer</button> <span class="sub" id="err" role="status"></span>`;
+  if($('label'))$('label').onchange=async e=>{const file=e.target.files[0];if(!file)return;const err=$('err'),input=e.target,lab=input.closest('label');
+    stopWork();abort=new AbortController();const sig=abort.signal;lab.classList.add('busy');
+    const u=URL.createObjectURL(file);$('shot').innerHTML=`<img src="${u}" alt="Photo de l'étiquette">`;
+    try{const r=await readLabel(file,t=>{if(input.isConnected)err.textContent=t},sig);
+      if(!input.isConnected||sig.aborted)return;
+      const got=r.v.filter(x=>x!==null).length;
+      if(!got){err.textContent='Aucune valeur lue. Reprends la photo bien à plat, nette et éclairée, en cadrant le tableau.';return}
+      if(r.n&&!$('fn').value)$('fn').value=r.n;$('fbasis').value='100';
+      NUT.forEach((_,i)=>{const x=$('f'+i);x.value=r.v[i]==null?'':r.v[i];x.classList.toggle('missing',r.v[i]==null)});
+      err.textContent=`${got} valeur${got>1?'s':''} lue${got>1?'s':''} sur 8. Compare avec la photo avant d'enregistrer${got<8?' et complète les cases vides':''}.`;
+      $('fn').focus()}
+    catch(x){if(input.isConnected&&!sig.aborted&&x.code!=='cancelled')err.textContent=x.message==='lib'?'Lecture indisponible : vérifie ta connexion internet.':'La lecture a échoué. Saisis les valeurs à la main.'}
+    finally{lab.classList.remove('busy');input.value=''}};
   $('fcat').onchange=()=>{$('fcatL').hidden=$('fcat').value!=='__new';if(!$('fcatL').hidden)$('fcatN').focus()};
   $('mk').onclick=()=>{const n=$('fn').value.trim();if(!n){$('err').textContent='Donne un nom à cet aliment.';return}
     const c=$('fcat').value==='__new'?$('fcatN').value.trim():$('fcat').value;if(!c){$('err').textContent='Donne un nom à la nouvelle catégorie.';return}

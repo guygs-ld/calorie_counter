@@ -120,7 +120,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='24f6380693',BUILT='12 décembre, 19 h 42';
+const VERSION='a4817707a6',BUILT='12 décembre, 19 h 50';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -303,7 +303,8 @@ Pistaches|540.0|20.7|18|7.5|45|5.5|10|0.01|15|portion du plan|Noix et graines|pl
 Purée d'amandes|586.7|20.7|9|4|53|4.5|10|0.01|15|cuillère à soupe|Noix et graines|plan
 Purée de noisettes|706.7|16.0|8|4|63|4.7|9|0.01|15|cuillère à soupe|Noix et graines|plan
 Œuf dur, toasts beurre de cacahuète et cottage|189.7|13.2|15.3|2.5|8.7|2.4|2.8|0.7|195|assiette|Plats préparés|plan
-Toasts Philadelphia protéiné et œufs brouillés|171.8|11.9|13.2|1.9|7.2|2.0|2.0|0.7|212|assiette|Plats préparés|plan`;
+Toasts Philadelphia protéiné et œufs brouillés|171.8|11.9|13.2|1.9|7.2|2.0|2.0|0.7|212|assiette|Plats préparés|plan
+Schnitzel végan (Garden Gourmet)|216|12.2|15.5|0.8|10.4|0.8|6.1|0.73|90|schnitzel|Protéines|`;
 const ICONS={
 journal:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
 apple:'<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>',

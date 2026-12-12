@@ -114,7 +114,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='54edf9d3a0',BUILT='12 décembre, 11 h 48';
+const VERSION='dfe0c18442',BUILT='12 décembre, 12 h 06';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -358,13 +358,20 @@ const DISHES=[['Pâtes bolognaise',150,7,18,3,5.5,2,1.8,.8,450],['Pâtes carbona
 const MH={matin:'#c97a0a',midi:'#d0661c',collation:'#8a5a2b',soir:'#4b49c8'};
 const PLAN={id:'eve-2026-12',kcal:1900,p:125,g:189,l:65,fib:30,meals:{matin:[350,25],midi:[650,40],collation:[300,25],soir:[600,35]}};
 // import unique du plan de la diététicienne : objectifs, et retour aux valeurs du plan pour les aliments modifiés à la main
+// aliments mis à jour depuis le tableau : le tableau remplace une ancienne modification faite sur l'appareil (une seule fois par application du tableau)
+const SHEET_SYNC={id:'tableau-2026-12-12b',ids:['base-pain-complet']};
+function applySheet(){
+  if(goals.sheet===SHEET_SYNC.id)return false;
+  custom.filter(e=>SHEET_SYNC.ids.includes(e.id)&&!e.hidden&&!e.deleted&&!e.onlyHide).forEach(e=>saveFood({id:e.id,deleted:true}));
+  goals=Object.assign({},goals,{sheet:SHEET_SYNC.id});const g=goals;write('goals',()=>store.goals(g));return true;
+}
 function applyPlan(){
-  if(goals.plan===PLAN.id)return;
+  if(goals.plan===PLAN.id){if(applySheet())render();return}
   goals=Object.assign({},goals,{kcal:PLAN.kcal,p:PLAN.p,g:PLAN.g,l:PLAN.l,fib:PLAN.fib,meals:PLAN.meals,plan:PLAN.id,set:true});
   const g=goals;write('goals',()=>store.goals(g));
   const ids=new Set(BASE.filter(f=>f.plan).map(f=>f.id));
   custom.filter(e=>ids.has(e.id)&&!e.hidden&&!e.deleted&&!e.onlyHide).forEach(e=>saveFood({id:e.id,deleted:true}));
-  render();setTimeout(()=>toast('Plan alimentaire importé : objectifs et aliments mis à jour.'),300);
+  applySheet();render();setTimeout(()=>toast('Plan alimentaire importé : objectifs et aliments mis à jour.'),300);
 }
 const MEALS=[['matin','Matin'],['midi','Midi'],['collation','Collation'],['soir','Soir']];
 const NUT=['Calories','Protéines','Glucides','dont sucres','Lipides','dont saturés','Fibres','Sel'];
@@ -764,7 +771,7 @@ function aiPane(pane,put){
 /* ---------- réglages ---------- */
 function editGoals(){open('Mes objectifs');setTimeout(()=>{const b=$('gplan');if(b)b.onclick=()=>{[['gk',PLAN.kcal],['gp',PLAN.p],['gg',PLAN.g],['gl',PLAN.l],['gf',PLAN.fib]].forEach(([id,v])=>$(id).value=v);MEALS.forEach(([k])=>{$('gm'+k).value=PLAN.meals[k][0];$('gq'+k).value=PLAN.meals[k][1]});toast('Valeurs du plan remises. Enregistre pour valider.')}},0);
   $('dBody').innerHTML=`<div class="form">${field('gk','Calories par jour',goals.kcal)}${field('gp','Protéines (g)',goals.p)}${field('gg','Glucides (g)',goals.g)}${field('gl','Lipides (g)',goals.l)}${field('gf','Fibres (g)',goals.fib||'')}${field('gw','Poids visé (kg)',goals.weight||'')}<details class="wide"><summary><b>Objectifs par repas</b></summary><div class="form">${MEALS.map(([k,l])=>{const tg=goals.meals&&goals.meals[k]||['',''];return field('gm'+k,l+' (kcal)',tg[0])+field('gq'+k,l+' (g de prot.)',tg[1])}).join('')}</div><button class="ghost" id="gplan" type="button">Reprendre les objectifs du plan</button></details><label class="check"><input type="checkbox" id="gsport" ${goals.addSport===false?'':'checked'}>Ajouter les calories du sport à l'objectif du jour</label></div><button class="main" id="gs">Enregistrer</button>`;
-  $('gs').onclick=()=>{goals={kcal:num($('gk').value)||goals.kcal,p:num($('gp').value)||goals.p,g:num($('gg').value)||goals.g,l:num($('gl').value)||goals.l,weight:num($('gw').value),fib:num($('gf').value),addSport:$('gsport').checked,set:true,plan:goals.plan,
+  $('gs').onclick=()=>{goals={kcal:num($('gk').value)||goals.kcal,p:num($('gp').value)||goals.p,g:num($('gg').value)||goals.g,l:num($('gl').value)||goals.l,weight:num($('gw').value),fib:num($('gf').value),addSport:$('gsport').checked,set:true,plan:goals.plan,sheet:goals.sheet,
     meals:Object.fromEntries(MEALS.map(([k])=>[k,[num($('gm'+k).value),num($('gq'+k).value)]]).filter(([,v])=>v[0]||v[1]))};write('goals',()=>store.goals(goals));close();render();toast('Objectifs enregistrés.')}}
 async function download(name,text,type){
   if(!online){if(!downloads){toast('Téléchargement indisponible ici.');return}try{await downloads.save({filename:name,data:text})}catch(e){toast("Le fichier n'a pas été enregistré.")}return}

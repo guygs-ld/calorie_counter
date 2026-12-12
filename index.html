@@ -94,6 +94,7 @@ dialog #toast{bottom:16px}
 .photo{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--field);border-radius:16px;padding:14px 16px;margin:6px 0 4px;cursor:pointer}
 .photo input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.photo svg.i{color:var(--acc);width:26px;height:26px}.photo>span,.photo b{display:block}
 .photo:focus-within{outline:2.5px solid var(--acc);outline-offset:2px}.photo.busy{opacity:.6;pointer-events:none}
+.photo2{display:block;text-align:center;text-decoration:underline;cursor:pointer;padding:8px 0;color:var(--acc)}.photo2 input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.photo2:focus-within{outline:2.5px solid var(--acc)}
 #shot img{display:block;max-width:100%;max-height:260px;margin:10px auto 0;border-radius:12px;border:1px solid var(--line)}
 input.missing{border-color:var(--warn);background:var(--warn-bg)}
 #results>.line,#flist .line,#dl>.line{content-visibility:auto;contain-intrinsic-size:auto 66px}
@@ -119,7 +120,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='09d8015b4d',BUILT='12 décembre, 19 h 19';
+const VERSION='8a81c29d56',BUILT='12 décembre, 19 h 26';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -622,7 +623,7 @@ function scanCreate(){open('Scanner un code-barres');
     $('dBody').prepend(el('p','note',missing&&missing.length?esc('Vérifie avec l\'emballage. Non renseigné sur Open Food Facts : '+missing.join(', ')+'.'):'Valeurs trouvées sur Open Food Facts. Choisis une catégorie puis enregistre.'))});
 }
 function menuFoods(){open('Mes aliments');const n=hiddenFoods().length;
-  $('dBody').innerHTML=`<div class="card flush" style="box-shadow:none">${online?srow('mScan','Scanner un code-barres','Crée l\'aliment à partir de son emballage'):''}${canPhoto()?srow('mPhoto','Photo de l\'étiquette','Crée l\'aliment à partir du tableau nutritionnel'):''}${srow('mNew','Créer un aliment','Avec ou sans les valeurs nutritionnelles')}${srow('mEdit','Modifier un aliment','Par catégorie dans l\'onglet Aliments')}${srow('mDel','Supprimer des aliments',n?n+' déjà supprimé'+(n>1?'s':'')+', restaurables':'Retirer de ta liste ceux que tu ne manges pas')}</div>`;
+  $('dBody').innerHTML=`<div class="card flush" style="box-shadow:none">${online?srow('mScan','Scanner un code-barres','Crée l\'aliment à partir de son emballage'):''}${canPhoto()?srow('mPhoto','Photo de l\'étiquette','Choisis la photo du tableau dans tes photos'):''}${srow('mNew','Créer un aliment','Avec ou sans les valeurs nutritionnelles')}${srow('mEdit','Modifier un aliment','Par catégorie dans l\'onglet Aliments')}${srow('mDel','Supprimer des aliments',n?n+' déjà supprimé'+(n>1?'s':'')+', restaurables':'Retirer de ta liste ceux que tu ne manges pas')}</div>`;
   $('mNew').onclick=()=>{open('Créer un aliment');createPane($('dBody'),()=>{close();render();toast('Aliment créé.')});addBack(menuFoods)};
   $('mEdit').onclick=()=>{close();page='foods';filter='';nav();render()};
   $('mDel').onclick=deleteFoods;if($('mScan'))$('mScan').onclick=scanCreate;if($('mPhoto'))$('mPhoto').onclick=()=>{open('Créer un aliment');createPane($('dBody'),()=>{close();render();toast('Aliment créé.')});addBack(menuFoods);if($('label'))$('label').click()};
@@ -710,7 +711,7 @@ function openAdd(meal){
     if(k==='recent'){const seen=new Map();Object.keys(days).sort().reverse().forEach(d=>items(d).forEach(it=>{if(!it.nv&&!seen.has(it.n)){const cur=findFood(it);seen.set(it.n,Object.assign({},cur||it,{s:it.q,sn:'comme la dernière fois'}))}}));
       foodRows(pane,[...seen.values()].slice(0,25),quantity,'Les aliments que tu notes apparaîtront ici.')}
     if(k==='more'){const opts=[];if(online)opts.push(['scan','Scanner un code-barres','Caméra, photo ou chiffres']);
-      if(canPhoto())opts.push(['photo','Photo de l\'étiquette','Les valeurs se remplissent toutes seules']);opts.push(['new','Créer un aliment','Avec ou sans les valeurs nutritionnelles']);if(!online&&sample)opts.push(['ai','Estimer un repas','Décris-le, Claude fait une estimation']);
+      if(canPhoto())opts.push(['photo','Photo de l\'étiquette','Choisis la photo du tableau dans tes photos']);opts.push(['new','Créer un aliment','Avec ou sans les valeurs nutritionnelles']);if(!online&&sample)opts.push(['ai','Estimer un repas','Décris-le, Claude fait une estimation']);
       pane.innerHTML=opts.map(([k2,t,d])=>`<div class="line"><button class="tap" data-go="${k2}"><b>${t}</b><span class="sub">${d}</span></button>${ic('right')}</div>`).join('');
       pane.onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const k2=b.dataset.go;pane.onclick=null;pane.innerHTML='';const box=el('div');const bk=el('button','ghost',ic('left')+'Autres options');bk.onclick=()=>tab('more');pane.append(bk,box);
         if(k2==='new'||k2==='photo')createPane(box,quantity,put);if(k2==='photo'&&$('label'))$('label').click();if(k2==='scan')scanPane(box,quantity);if(k2==='ai')aiPane(box,put)}}
@@ -788,8 +789,8 @@ async function readLabel(file,say,signal){
 }
 function foodForm(box,f,done,defCat){
   const cur=f&&f.c||defCat||OTHER,list=cats().includes(cur)?cats():cats().concat(cur);
-  box.innerHTML=`<p class="sub">Laisse vide ce que tu ignores.</p>${canPhoto()?`<label class="photo"><input type="file" id="label" accept="image/*" capture="environment">${ic('camera')}<span><b>Photo du tableau nutritionnel</b><span class="sub">${sample&&canImg?'Claude lit les valeurs (utilise ton quota)':'Les valeurs pour 100 g se remplissent toutes seules'}</span></span></label><div id="shot"></div>`:''}<div class="form"><label class="wide">Nom<input id="fn" maxlength="80" value="${f?esc(f.n):''}"></label><label class="wide">Catégorie<select id="fcat">${list.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">Nouvelle catégorie…</option></select></label><label class="wide" id="fcatL" hidden>Nom de la nouvelle catégorie<input id="fcatN" maxlength="40"></label><label class="wide">Les valeurs saisies sont pour<select id="fbasis"><option value="100">100 g ou 100 ml</option><option value="portion">une portion (son poids est demandé plus bas)</option></select></label>${NUT.map((n,i)=>field('f'+i,cap(n)+(i?' (g)':' (kcal)'),f&&f.v[i]!==''?+f.v[i]:'')).join('')}${field('fs','Poids d\'une portion (g)',f&&f.s?+f.s:'','wide')}</div><button class="main" id="mk">Enregistrer</button> <span class="sub" id="err" role="status"></span>`;
-  if($('label'))$('label').onchange=async e=>{const file=e.target.files[0];if(!file)return;const err=$('err'),input=e.target,lab=input.closest('label');
+  box.innerHTML=`<p class="sub">Laisse vide ce que tu ignores.</p>${canPhoto()?`<label class="photo"><input type="file" id="label" accept="image/*">${ic('camera')}<span><b>Choisir une photo du tableau nutritionnel</b><span class="sub">Dans tes photos. ${sample&&canImg?'Claude lit les valeurs (utilise ton quota)':'Les valeurs pour 100 g se remplissent toutes seules'}</span></span></label><label class="sub photo2"><input type="file" id="label2" accept="image/*" capture="environment">Ou prendre la photo maintenant</label><div id="shot"></div>`:''}<div class="form"><label class="wide">Nom<input id="fn" maxlength="80" value="${f?esc(f.n):''}"></label><label class="wide">Catégorie<select id="fcat">${list.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">Nouvelle catégorie…</option></select></label><label class="wide" id="fcatL" hidden>Nom de la nouvelle catégorie<input id="fcatN" maxlength="40"></label><label class="wide">Les valeurs saisies sont pour<select id="fbasis"><option value="100">100 g ou 100 ml</option><option value="portion">une portion (son poids est demandé plus bas)</option></select></label>${NUT.map((n,i)=>field('f'+i,cap(n)+(i?' (g)':' (kcal)'),f&&f.v[i]!==''?+f.v[i]:'')).join('')}${field('fs','Poids d\'une portion (g)',f&&f.s?+f.s:'','wide')}</div><button class="main" id="mk">Enregistrer</button> <span class="sub" id="err" role="status"></span>`;
+  if($('label'))$('label').onchange=$('label2').onchange=async e=>{const file=e.target.files[0];if(!file)return;const err=$('err'),input=e.target,lab=$('label').closest('label');
     stopWork();abort=new AbortController();const sig=abort.signal;lab.classList.add('busy');
     const u=URL.createObjectURL(file);$('shot').innerHTML=`<img src="${u}" alt="Photo de l'étiquette">`;
     try{const r=await readLabel(file,t=>{if(input.isConnected)err.textContent=t},sig);
@@ -869,7 +870,7 @@ let libP=null;
 function lib(){return libP||(libP=new Promise((ok,ko)=>{const t=el('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';t.onload=ok;t.onerror=()=>{libP=null;t.remove();ko(new Error('lib'))};document.head.append(t)}))}
 const formats=()=>{const F=Html5QrcodeSupportedFormats;return{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E],verbose:false}};
 function scanPane(pane,pick){
-  pane.innerHTML='<p><button class="main" id="cam">Ouvrir la caméra</button></p><div id="reader"></div><p class="sub">Ou prends une photo du code-barres<input type="file" id="shot" accept="image/*" capture="environment"></p><p class="sub">Ou tape les chiffres</p><div style="display:flex;gap:8px"><input id="code" inputmode="numeric" aria-label="Code-barres"><button id="go">Chercher</button></div><p id="scanMsg" role="status"></p><div id="scratch" hidden></div>';
+  pane.innerHTML='<p><button class="main" id="cam">Ouvrir la caméra</button></p><div id="reader"></div><p class="sub">Ou choisis une photo du code-barres<input type="file" id="shot" accept="image/*"></p><p class="sub">Ou tape les chiffres</p><div style="display:flex;gap:8px"><input id="code" inputmode="numeric" aria-label="Code-barres"><button id="go">Chercher</button></div><p id="scanMsg" role="status"></p><div id="scratch" hidden></div>';
   const msg=$('scanMsg'),say=t=>{msg.textContent=t};
   const found=async code=>{code=String(code).replace(/\D/g,'');if(code.length<8){say('Un code-barres compte au moins 8 chiffres.');return}
     stopWork();const known=foods().find(f=>f.id==='off-'+code);if(known){pick(known,'known');return}say('Recherche du produit '+code+'…');

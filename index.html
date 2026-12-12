@@ -91,6 +91,10 @@ dialog::backdrop{background:#0F172A80}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--card);border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px);min-height:52px}
 #toast[hidden]{display:none}#toast button{color:var(--ink);border:0}
 dialog #toast{bottom:16px}
+.wkwrap{overflow-x:auto;margin:14px 0 6px}.wk{width:100%;border-collapse:collapse;font-size:14px}
+.wk th,.wk td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.wk th:first-child{text-align:left;font-weight:600}
+.wk thead th{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.wk tr.today th{color:var(--acc)}
+.wk tfoot tr:first-child>*{font-weight:700;border-top:2px solid var(--ink)}.wk tfoot tr.sub>*{border-bottom:0;color:var(--mut);font-weight:500}.wk .pill{font-size:13px}
 .photo{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--field);border-radius:16px;padding:14px 16px;margin:6px 0 4px;cursor:pointer}
 .photo input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.photo svg.i{color:var(--acc);width:26px;height:26px}.photo>span,.photo b{display:block}
 .photo:focus-within{outline:2.5px solid var(--acc);outline-offset:2px}.photo.busy{opacity:.6;pointer-events:none}
@@ -120,7 +124,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='a4817707a6',BUILT='12 décembre, 19 h 50';
+const VERSION='8e1559bcc0',BUILT='12 décembre, 21 h 45';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -321,6 +325,7 @@ soir:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
 sport:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
 water:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
 minus:'<path d="M5 12h14"/>',
+download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
 camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
 down:'<path d="m6 9 6 6 6-6"/>',
 barcode:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10M12 7v10M16 7v10"/>',
@@ -584,16 +589,75 @@ function dailyCard(){
   :'<p class="sub" style="margin-top:12px">Rien de noté ce jour-là.</p>'}
   ${extra?`<p class="sub" style="border-top:1px solid var(--line);padding-top:12px;margin-bottom:0">${extra}</p>`:''}</section>`;
 }
+// tableau d'une semaine (du lundi au dimanche), exportable en image
+let wkStart=null;
+const monday=d=>add(d,-((parse(d).getDay()+6)%7));
+function weekData(){
+  const start=wkStart||monday(sel),ds=[...Array(7)].map((_,i)=>add(start,i));
+  const rows=ds.map(d=>{const t=total(d),has=items(d).length>0,b=budget(d),r=b?t[0]/b:0;
+    return{d,has,t,sport:burned(d),water:dayOf(d).water*.25,kc:has?(r>1.1?'high':r>=.9?'ok':'low'):'',pc:has?(t[1]>=goals.p?'ok':'low'):''}});
+  const f=rows.filter(r=>r.has),avg=i=>f.length?f.reduce((a,r)=>a+r.t[i],0)/f.length:null;
+  const wts=ds.filter(d=>weights[d]).map(d=>[d,weights[d]]);
+  return{start,end:ds[6],rows,n:f.length,avg:[0,1,2,4].map(avg),sport:rows.reduce((a,r)=>a+r.sport,0),sportDays:rows.filter(r=>dayOf(r.d).sport).length,
+    water:f.length?f.reduce((a,r)=>a+r.water,0)/f.length:0,wts};
+}
+const wkTitle=w=>{const a=parse(w.start),b=parse(w.end),same=a.getMonth()===b.getMonth();
+  return `Semaine du ${a.getDate()}${same?'':' '+dfmt(w.start,{month:'long'})} au ${b.getDate()} ${dfmt(w.end,{month:'long',year:'numeric'})}`};
+const dayShort=d=>cap(dfmt(d,{weekday:'short'}).replace('.',''))+' '+parse(d).getDate();
+const mark=c=>c==='ok'?'✓ ':c==='high'?'↑ ':c==='low'?'↓ ':'';
+function weekCard(){
+  const w=weekData(),cell=(v,c)=>v===null?'<td class="sub">—</td>':`<td><span class="pill ${c}">${mark(c)}${fmt(v)}</span></td>`;
+  return `<section class="card"><div class="head"><div><h2>Ma semaine</h2><div class="sub">${wkTitle(w)}</div></div><button class="icon" data-wk="-7" aria-label="Semaine précédente">${ic('left')}</button><button class="icon" data-wk="7" aria-label="Semaine suivante">${ic('right')}</button></div>
+  <div class="wkwrap"><table class="wk"><thead><tr><th>Jour</th><th>kcal</th><th>Prot.</th><th>Gluc.</th><th>Lip.</th></tr></thead><tbody>
+  ${w.rows.map(r=>`<tr${r.d===iso(new Date())?' class="today"':''}><th>${dayShort(r.d)}</th>${r.has?cell(r.t[0],r.kc)+cell(r.t[1],r.pc)+`<td>${fmt(r.t[2])}</td><td>${fmt(r.t[4])}</td>`:'<td class="sub">—</td><td class="sub">—</td><td class="sub">—</td><td class="sub">—</td>'}</tr>`).join('')}</tbody>
+  <tfoot><tr><th>Moyenne</th>${w.avg.map(v=>`<td>${v===null?'—':fmt(v)}</td>`).join('')}</tr>
+  <tr class="sub"><th>Objectif</th><td>${fmt(goals.kcal)}</td><td>${fmt(goals.p)}</td><td>${fmt(goals.g)}</td><td>${fmt(goals.l)}</td></tr></tfoot></table></div>
+  <p class="sub">${w.n} jour${w.n>1?'s':''} noté${w.n>1?'s':''} · sport ${w.sportDays} jour${w.sportDays>1?'s':''}, ${fmt(w.sport)} kcal · eau ${fmt(w.water,1)} L par jour${w.wts.length?` · poids ${fmt(w.wts[0][1],1)}${w.wts.length>1?' → '+fmt(w.wts.at(-1)[1],1):''} kg`:''}</p>
+  <button class="main" data-wkimg ${w.n?'':'disabled'}>${ic('download')}Enregistrer en image</button></section>`;
+}
+async function weekImage(){
+  const w=weekData(),W=1080,P=56,RH=74,top=230,H=top+RH*(1+7+2)+170,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  const C={bg:'#F8FAFC',card:'#FFFFFF',line:'#E2E8F0',ink:'#0F172A',mut:'#475569',acc:'#4F46E5',ok:['#ECFDF5','#10B981','#047857'],low:['#FFFBEB','#F59E0B','#B45309'],high:['#FEF2F2','#EF4444','#B91C1C']};
+  const F=(wt,sz,fam)=>`${wt} ${sz}px ${fam==='d'?'Fraunces, Georgia, serif':'Figtree, system-ui, sans-serif'}`;
+  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+  const rr=(X,Y,w2,h2,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w2,Y,X+w2,Y+h2,r);x.arcTo(X+w2,Y+h2,X,Y+h2,r);x.arcTo(X,Y+h2,X,Y,r);x.arcTo(X,Y,X+w2,Y,r);x.closePath()};
+  x.fillStyle=C.mut;x.font=F(700,24);x.fillText('MON JOURNAL ALIMENTAIRE',P,P+20);
+  x.fillStyle=C.ink;x.font=F(600,48,'d');x.fillText(wkTitle(w),P,P+82);
+  x.fillStyle=C.mut;x.font=F(500,26);x.fillText(`Objectifs par jour : ${fmt(goals.kcal)} kcal et ${fmt(goals.p)} g de protéines`,P,P+128);
+  rr(P-16,top-16,W-2*P+32,RH*10+32,24);x.fillStyle=C.card;x.fill();x.strokeStyle=C.line;x.lineWidth=2;x.stroke();
+  const cols=[P,P+250,P+420,P+580,P+720,P+850],right=W-P,cw=i=>(i<5?cols[i+1]:right)-cols[i];
+  const text=(t,i,y,f,col)=>{x.font=f;x.fillStyle=col;const m=x.measureText(t).width;x.fillText(t,i===0?cols[0]:cols[i]+cw(i)-m-12,y)};
+  ['Jour','kcal','Protéines','Glucides','Lipides','Sport'].forEach((h,i)=>text(h,i,top+RH/2+8,F(700,24),C.mut));
+  const pill=(t,i,y,st)=>{x.font=F(700,26);const m=x.measureText(t).width,X=cols[i]+cw(i)-m-12;if(st){rr(X-14,y-30,m+28,42,21);x.fillStyle=C[st][0];x.fill();x.strokeStyle=C[st][1];x.lineWidth=2;x.stroke()}x.fillStyle=st?C[st][2]:C.ink;x.fillText(t,X,y)};
+  w.rows.forEach((r,k)=>{const y=top+RH*(k+1);x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(right,y);x.stroke();const ty=y+RH/2+9;
+    text(dayShort(r.d),0,ty,F(600,27),C.ink);
+    if(r.has){pill(mark(r.kc)+fmt(r.t[0]),1,ty,r.kc);pill(mark(r.pc)+fmt(r.t[1]),2,ty,r.pc);text(fmt(r.t[2]),3,ty,F(600,26),C.ink);text(fmt(r.t[4]),4,ty,F(600,26),C.ink)}
+    else[1,2,3,4].forEach(i=>text('—',i,ty,F(500,26),C.mut));
+    text(r.sport?fmt(r.sport):'—',5,ty,F(r.sport?600:500,26),r.sport?C.ink:C.mut)});
+  let y=top+RH*8;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(right,y);x.stroke();
+  text('Moyenne',0,y+RH/2+9,F(700,27),C.ink);w.avg.forEach((v,i)=>text(v===null?'—':fmt(v),i+1,y+RH/2+9,F(700,26),C.ink));
+  y+=RH;text('Objectif',0,y+RH/2+9,F(500,26),C.mut);[goals.kcal,goals.p,goals.g,goals.l].forEach((v,i)=>text(fmt(v),i+1,y+RH/2+9,F(500,26),C.mut));
+  y=top+RH*10+70;x.font=F(500,25);x.fillStyle=C.mut;
+  x.fillText(`${w.n} jour${w.n>1?'s':''} noté${w.n>1?'s':''} · sport ${w.sportDays} jour${w.sportDays>1?'s':''} (${fmt(w.sport)} kcal) · eau ${fmt(w.water,1)} L par jour${w.wts.length?` · poids ${fmt(w.wts[0][1],1)}${w.wts.length>1?' → '+fmt(w.wts.at(-1)[1],1):''} kg`:''}`,P,y);
+  let lx=P;y+=56;[['ok','✓ objectif atteint'],['low','↓ en dessous'],['high','↑ au-dessus (kcal)']].forEach(([st,t])=>{x.font=F(600,23);const m=x.measureText(t).width;rr(lx,y-28,m+28,40,20);x.fillStyle=C[st][0];x.fill();x.strokeStyle=C[st][1];x.stroke();x.fillStyle=C[st][2];x.fillText(t,lx+14,y);lx+=m+48});
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast("L'image n'a pas pu être créée.");return}
+  await saveImage(blob,'semaine-'+w.start+'.png',wkTitle(w));
+}
+async function saveImage(blob,name,title){
+  if(!online){if(!downloads){toast('Enregistrement indisponible ici.');return}
+    try{await downloads.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')toast("L'image n'a pas été enregistrée.")}return}
+  const file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);toast('Image téléchargée.');
+}
 function track(){
   const pts=Object.entries(weights).sort(),last=pts.at(-1),diff=last?last[1]-pts[0][1]:0;
-  const w=[...Array(7)].map((_,i)=>add(iso(new Date()),i-6)),vals=w.map(total),f=vals.filter(v=>v[0]),max=Math.max(goals.kcal,...vals.map(v=>v[0]));
   $('view').innerHTML=`<header><div class="over">Évolution</div><h1>Suivi</h1></header>${dailyCard()}
   <section class="card"><div class="head"><div><h2>Poids</h2><div class="sub">${last?'Dernière pesée le '+dfmt(last[0],{day:'numeric',month:'long'}):'Aucune pesée'}</div></div><button class="main" data-weight ${ready?'':'disabled'}>Noter</button></div>
-    ${last?`<div class="big">${fmt(last[1],1)} <span style="font-size:20px">kg</span></div><p class="sub">${pts.length>1?`${diff>0?'+':diff<0?'−':''}${fmt(Math.abs(diff),1)} kg depuis la première pesée`:''}${goals.weight?`${pts.length>1?' · ':''}objectif ${fmt(goals.weight,1)} kg`:''}</p>`:''}${chart(pts)}
+    ${last?`<div class="kcal"><b>${fmt(last[1],1)}</b><span>kg</span></div><p class="sub">${pts.length>1?`${diff>0?'+':diff<0?'−':''}${fmt(Math.abs(diff),1)} kg depuis la première pesée`:''}${goals.weight?`${pts.length>1?' · ':''}objectif ${fmt(goals.weight,1)} kg`:''}</p>`:''}${chart(pts)}
     ${pts.length?`<details><summary class="sub">Historique</summary>${pts.slice().reverse().map(([d,k])=>`<div class="line"><div class="tap">${dfmt(d,{day:'numeric',month:'long',year:'numeric'})}</div><b>${fmt(k,1)} kg</b><button class="icon" data-delw="${d}" aria-label="Supprimer cette pesée">${ic('x')}</button></div>`).join('')}</details>`:''}</section>
-  <section class="card"><h2>7 derniers jours</h2><div class="sub">${f.length?`Moyenne : ${fmt(f.reduce((a,v)=>a+v[0],0)/f.length)} kcal et ${fmt(f.reduce((a,v)=>a+v[1],0)/f.length)} g de protéines`:'Rien de noté pour l\'instant'}</div>
-    <div class="week" style="height:130px;margin-top:16px;gap:10px">${w.map((d,i)=>`<div title="${fmt(vals[i][0])} kcal" style="display:flex;flex-direction:column;justify-content:flex-end;align-items:center"><i style="width:100%;max-width:26px;height:${vals[i][0]/max*100}px;border-radius:6px;background:var(${vals[i][0]>budget(d)*1.05?'--bad':'--acc'})"></i><small class="sub">${parse(d).getDate()}</small></div>`).join('')}</div>
-    <p class="sub">Sport : ${w.filter(d=>dayOf(d).sport).length} jour(s), ${fmt(w.reduce((a,d)=>a+burned(d),0))} kcal dépensées.</p></section>`;
+  ${weekCard()}`;
 }
 const srow=(id,t,d)=>`<div class="line"><button class="tap" id="${id}" ${ready?'':'disabled'}><b>${t}</b><span class="sub">${d}</span></button>${ic('right')}</div>`;
 function settings(){
@@ -662,6 +726,8 @@ $('view').onclick=e=>{
   if(d.water)mutate(sel,x=>x.water=Math.max(0,x.water+2*d.water));
   if(d.sport!==undefined)editSport();
   if(d.weight!==undefined)editWeight(page==='journal'?sel:iso(new Date()));
+  if(d.wk){wkStart=add(wkStart||monday(sel),+d.wk);if(store){store.month(wkStart.slice(0,7));store.month(add(wkStart,6).slice(0,7))}render()}
+  if(d.wkimg!==undefined){b.disabled=true;weekImage().finally(()=>{b.disabled=false})}
   if(d.rday){rDay=add(rDay||sel,+d.rday);if(store)store.month(rDay.slice(0,7));render()}
   if(d.delw){const k=d.delw,old=weights[k];setWeight(k,0);toast('Pesée supprimée.',()=>setWeight(k,old))}
 };

@@ -120,7 +120,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='8a81c29d56',BUILT='12 décembre, 19 h 26';
+const VERSION='24f6380693',BUILT='12 décembre, 19 h 42';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -737,46 +737,78 @@ function dishForm(box,done,put){
   $('pok').onclick=()=>{const x=get();if(put)put([Object.assign({est:true},x)]);else{const f={id:uid(),n:x.n,v:x.v,s:x.q,sn:'assiette',c:'Plats préparés'};saveFood(f);done(f)}};
   if(put)$('pnone').onclick=()=>put([{n:get().n,v:[0,0,0,0,0,0,0,0],q:0,nv:true}]);
 }
-// analyse du texte lu sur une étiquette : valeurs de la première colonne (pour 100 g)
+// analyse du texte lu sur une étiquette : valeurs pour 100 g, recoupées avec la colonne « par portion », l'arrondi des étiquettes et les calories
 function parseLabel(text){
   const v=Array(8).fill(null);
   const t=String(text).toLowerCase().replace(/[‚،]/g,',')
     .replace(/(^|[\s<(:|])[oq](?=[.,]?\d)/g,'$10')
+    .replace(/(^|\s)([l|!]+)(?=[\d.,]*\s*[g9q](?![a-z]))/g,(_,a,b)=>a+'1'.repeat(b.length))
     .replace(/(\d)\s*[,·]\s*(\d)/g,'$1.$2')
     .replace(/\btraces?\b/g,'0');
   const lines=t.split(/\n+/).map(l=>l.trim()).filter(Boolean);
-  // une valeur ; un « g » lu comme « 9 » collé au nombre est retiré
-  const val=s=>{s=s.replace(/(^|\s)([l|!i]+)(?=[\d.]*\s*[gq](?![a-z]))/,(_,a,b)=>a+'1'.repeat(b.length));const m=s.match(/(\d+(?:\.\d+)?)(\s*[gq](?![a-z]))?/);if(!m)return null;
-    let x=m[1];if(!m[2]&&x.length>1&&x.endsWith('9'))x=x.slice(0,-1).replace(/\.$/,'');return x===''?null:+x};
-  // énergie : kcal écrites, sinon le nombre qui vaut kJ ÷ 4,184, sinon le calcul depuis les kJ
+  const r2=x=>Math.round(x*100)/100;
+  // lectures possibles d'un nombre : tel quel, sans un « g » lu « 9 », avec une virgule perdue
+  function cands(raw,hasG){
+    const out=new Map();const add=(s,p)=>{if(s===''||isNaN(+s))return;const x=r2(+s);if(!out.has(x)||out.get(x)>p)out.set(x,p)};
+    const strip=!hasG&&raw.length>1&&raw.endsWith('9');
+    const forms=strip?[[raw.slice(0,-1).replace(/\.$/,''),0],[raw,.03]]:[[raw,0]];
+    for(const [f,p] of forms){add(f,p);const d=f.replace('.','');
+      if(!f.includes('.')||f.split('.')[1].length>1)for(let k=1;k<d.length;k++)add(d.slice(0,k)+'.'+d.slice(k),p+.02)}
+    return [...out].map(([x,p])=>({x,p}));
+  }
+  // arrondi des étiquettes : entier à partir de 10 g, une décimale en dessous
+  const conv=x=>x>=10?(Number.isInteger(x)?0:.05):x<.1?0:(Math.round(x*10)===x*10?0:.03);
+  const lab=x=>x>=10?Math.round(x):Math.round(x*10)/10;
+  const tokens=s=>{const r=[];const re=/(\d+(?:\.\d+)?)(\s*[gq](?![a-z0-9]))?/g;let m;while((m=re.exec(s))&&r.length<2)r.push({raw:m[1],g:!!m[2]});return r};
+  // énergie et rapport entre les deux colonnes
   const ei=lines.findIndex(l=>/[ée]nergi|energy|valeur [ée]nerg|kcal/.test(l));
   const zone=ei<0?t:lines.slice(ei,ei+2).join(' ');
-  const kc=zone.match(/(\d+(?:\.\d+)?)\s*k\s*ca/)||t.match(/(\d+(?:\.\d+)?)\s*k\s*ca[l1i]/);
-  if(kc)v[0]=+kc[1];
-  else if(ei>=0){const ns=(zone.match(/\d+(?:\.\d+)?/g)||[]).map(Number),kj=zone.match(/(\d+(?:\.\d+)?)\s*k\s*[j\]i]/);
-    const base=kj?+kj[1]:ns[0];
-    const pair=base&&ns.find(n=>n!==base&&Math.abs(n-base/4.184)<=Math.max(3,n*.04));
-    if(pair)v[0]=pair;else if(kj)v[0]=Math.round(+kj[1]/4.184)}
+  const kcs=[...zone.matchAll(/(\d+(?:\.\d+)?)\s*k\s*ca/g)].map(m=>+m[1]);
+  const kjs=[...zone.matchAll(/(\d+(?:\.\d+)?)\s*k\s*[j\]i]/g)].map(m=>+m[1]);
+  let ratio=null;
+  if(kcs.length){v[0]=kcs[0];if(kcs.length>1)ratio=kcs[1]/kcs[0]}
+  else if(ei>=0){const ns=(zone.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+    for(let i=0;i+1<ns.length;i++)if(Math.abs(ns[i+1]-ns[i]/4.184)<=Math.max(3,ns[i+1]*.04)){v[0]=ns[i+1];
+      if(i+3<ns.length&&Math.abs(ns[i+3]-ns[i+2]/4.184)<=Math.max(3,ns[i+3]*.05))ratio=ns[i+3]/ns[i+1];break}
+    if(v[0]===null&&kjs.length)v[0]=Math.round(kjs[0]/4.184)}
+  if(!ratio&&kjs.length>1)ratio=kjs[1]/kjs[0];
+  if(ratio&&(ratio<=0||ratio>5||!isFinite(ratio)))ratio=null;
   const RULES=[[3,/dont\s*sucres|sucres|sugars/,null],[5,/satur/,null],[1,/prot[eé]in|protein/,null],
     [2,/glucides|carbohydrate|hydrates?\s*de\s*carbone/,/sucres|sugars/],[4,/mati[eèé]res?\s*grasses|lipides|graisses|\bfat\b/,/satur/],
     [6,/fibres?\b|fibre/,null],[7,/(^|[^a-z])(sel|salt)\b/,null]];
+  const C=Array(8).fill(null);
   for(const [i,re,not] of RULES){
     for(const l of lines){const m=l.match(re);if(!m||(not&&not.test(l)))continue;
-      const n=val(l.slice(m.index+m[0].length));if(n!==null){v[i]=n;break}}}
-  // valeurs impossibles pour 100 g : laissées vides
+      const tk=tokens(l.slice(m.index+m[0].length));if(!tk.length)continue;
+      let a=cands(tk[0].raw,tk[0].g).filter(c=>c.x<=100);
+      if(ratio&&tk[1]){const b=cands(tk[1].raw,tk[1].g);
+        for(const c of a){let e=1;for(const y of b){const ee=Math.max(0,Math.abs(c.x*ratio-y.x)-.05)/Math.max(y.x,c.x*ratio,.05)+y.p;if(ee<e)e=ee}c.p+=e<=.08?e:.5}
+        // valeur pour 100 g recalculée depuis la portion, si aucune lecture ne colle
+        if(!a.some(c=>c.p<.3))for(const y of b){const x=lab(y.x/ratio);if(x<=100&&x>0)a.push({x,p:.12+y.p})}}
+      for(const c of a){c.p+=conv(c.x);if(i===7&&c.x>5)c.p+=.1}
+      if(!a.length)continue;
+      a.sort((p,q)=>p.p-q.p);C[i]=a;v[i]=a[0].x;break}}
+  // calories ≈ 4 × protéines + 4 × glucides + 9 × lipides (+ 2 × fibres)
+  if(v[0]){const idx=[1,2,4,6].filter(i=>C[i]);
+    if(idx.length>=2){let best=null;
+      const rec=(k,w,pen)=>{if(k===idx.length){const s=(w[1]||0)+(w[2]||0)+(w[4]||0)+(w[6]||0);if(s>100)return;
+          const est=4*(w[1]||0)+4*(w[2]||0)+9*(w[4]||0)+2*(w[6]||0),err=Math.abs(est-v[0])/v[0];
+          const sc=pen+1.5*err+3*Math.max(0,err-.1);if(!best||sc<best.sc)best={sc,w:w.slice()};return}
+        for(const c of C[idx[k]].slice(0,6)){w[idx[k]]=c.x;rec(k+1,w,pen+c.p)}};
+      rec(0,v.slice(),0);if(best)for(const i of idx)v[i]=best.w[i]}}
+  // sucres ≤ glucides, saturés ≤ lipides
+  for(const [c,p] of [[3,2],[5,4]])if(v[c]!==null&&v[p]!==null&&v[c]>v[p]&&C[c]){const ok=C[c].find(o=>o.x<=v[p]);v[c]=ok?ok.x:null}
   if(v[0]!==null&&v[0]>950)v[0]=null;
-  for(let i=1;i<8;i++)if(v[i]!==null&&v[i]>100)v[i]=null;
-  if(v[3]!==null&&v[2]!==null&&v[3]>v[2])v[3]=null;
-  if(v[5]!==null&&v[4]!==null&&v[5]>v[4])v[5]=null;
   return v;
 }
 const canPhoto=()=>!!(sample&&canImg)||online;
 let ocrP=null;
 function ocrLib(){return ocrP||(ocrP=new Promise((ok,ko)=>{const t=el('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{ocrP=null;t.remove();ko(new Error('lib'))};document.head.append(t)}))}
 async function prepImage(file){
-  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}),sc=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+  // agrandie (jusqu'à × 3) ou réduite pour que le grand côté fasse environ 3 000 pixels : la lecture perd moins de virgules
+  const bmp=await createImageBitmap(file),sc=Math.min(3,3000/Math.max(bmp.width,bmp.height));
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
-  const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.3)';x.drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();return c}
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();return c}
 async function readLabel(file,say,signal){
   if(sample&&canImg){say('Lecture par Claude…');
     const r=await sample.json('Lis le tableau nutritionnel sur cette photo. Réponds uniquement en JSON : {"n":nom du produit ou "","v":[kcal,protéines,glucides,sucres,lipides,saturés,fibres,sel]} pour 100 g ou 100 ml. Mets null pour chaque valeur illisible ou absente, sans la deviner.',{images:file,signal});

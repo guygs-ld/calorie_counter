@@ -125,7 +125,7 @@ body:has(.upd) #toast{bottom:calc(170px + env(safe-area-inset-bottom))}.upd b,.u
 <dialog id="dlg" aria-labelledby="dTitle"><div class="dh"><h2 id="dTitle"></h2><button class="icon" id="dClose" aria-label="Fermer"></button></div><div class="db" id="dBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const VERSION='b3403346cf',BUILT='18 décembre, 16 h 58';
+const VERSION='38e7b3f5b3',BUILT='18 décembre, 17 h 00';
 const MODE_KEY='journal-apparence';
 function applyMode(m){const r=document.documentElement;if(m==='light'||m==='dark')r.dataset.mode=m;else delete r.dataset.mode}
 let mode='auto';try{mode=localStorage.getItem(MODE_KEY)||'auto'}catch(e){}applyMode(mode);
@@ -970,7 +970,7 @@ const OFF='https://world.openfoodfacts.org',FIELDS='code,product_name,product_na
 const KEYS=['energy-kcal','proteins','carbohydrates','sugars','fat','saturated-fat','fiber','salt'];
 function toFood(p,code){
   const n=p.nutriments||{},raw=KEYS.map(k=>n[k+'_100g']);if(raw[0]===undefined&&n.energy_100g!==undefined)raw[0]=n.energy_100g/4.184;
-  const name=[p.product_name_fr||p.product_name||'Produit '+code,String(p.brands||'').split(',')[0]].filter(Boolean).join(' · ').slice(0,80);
+  const name=[p.product_name_fr||p.product_name||'Produit '+code,String(Array.isArray(p.brands)?p.brands[0]||'':p.brands||'').split(',')[0].replace(/^[a-z]{2,3}:/,'').trim()].filter(Boolean).join(' · ').slice(0,80);
   return{id:'off-'+String(p.code||code).replace(/\D/g,''),n:name,v:raw.map(num),s:num(p.serving_quantity),sn:'portion',off:true,missing:NUT.filter((_,i)=>raw[i]===undefined),empty:raw[0]===undefined};
 }
 async function offProduct(code){const r=await fetch(`${OFF}/api/v3/product/${code}?fields=${FIELDS}`);if(r.status===404)return null;if(!r.ok)throw new Error(r.status);const d=await r.json();return d.product?toFood(d.product,code):null}
